@@ -99,24 +99,26 @@
       line-height: 1.65;
     }
 
-    .notice {
+    .form-message {
       display: grid;
       grid-template-columns: 22px minmax(0, 1fr);
       gap: 12px;
-      margin-bottom: 24px;
+      margin: 0 0 20px;
       padding: 15px;
       border: 1px solid #e7c56e55;
       border-radius: 11px;
       background: #e7c56e0b;
     }
 
-    .notice svg {
+    .form-message[hidden] { display: none; }
+
+    .form-message svg {
       width: 20px;
       height: 20px;
       color: var(--gold);
     }
 
-    .notice strong {
+    .form-message strong {
       display: block;
       margin: 0 0 4px;
       color: var(--gold-soft);
@@ -124,25 +126,14 @@
       line-height: 1.45;
     }
 
-    .notice p {
+    .form-message p {
       margin: 0;
       color: #c1c9d6;
       font-size: 12px;
       line-height: 1.6;
     }
 
-    .notice p + p { margin-top: 7px; }
-
     form { display: grid; gap: 15px; }
-
-    fieldset {
-      display: grid;
-      gap: 15px;
-      min-width: 0;
-      margin: 0;
-      padding: 0;
-      border: 0;
-    }
 
     label {
       display: grid;
@@ -165,11 +156,10 @@
       font-size: 14px;
     }
 
-    input:disabled {
-      border-color: #ffffff14;
-      color: #9099a8;
-      background: #090d16;
-      opacity: 1;
+    input:focus-visible {
+      border-color: var(--gold);
+      outline: 2px solid #e7c56e35;
+      outline-offset: 2px;
     }
 
     .password-wrap { position: relative; }
@@ -189,6 +179,7 @@
       border-radius: 6px;
       color: #9da8ba;
       background: transparent;
+      cursor: pointer;
     }
 
     .password-toggle svg { width: 18px; height: 18px; }
@@ -202,8 +193,16 @@
       background: linear-gradient(180deg, #e7d18f, #c8a951);
       font: 700 13px/1.2 "Segoe UI", system-ui, sans-serif;
       letter-spacing: .04em;
-      opacity: .58;
-      cursor: not-allowed;
+      cursor: pointer;
+    }
+
+    .sign-in:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .sign-in:disabled {
+      cursor: wait;
+      opacity: .68;
     }
 
     .form-note {
@@ -212,6 +211,11 @@
       font-size: 11px;
       line-height: 1.55;
       text-align: center;
+    }
+
+    .sign-in:focus-visible {
+      outline: 2px solid var(--gold-soft);
+      outline-offset: 3px;
     }
 
     .divider {
@@ -243,7 +247,7 @@
       .portal { padding: 23px 19px; }
       .brand { gap: 12px; margin-bottom: 26px; }
       .brand img { width: 52px; height: 52px; }
-      .notice { padding: 12px; }
+      .form-message { padding: 12px; }
     }
   </style>
 </head>
@@ -261,40 +265,119 @@
     <h1>Admin Portal</h1>
     <p class="intro">Sign in with an authorized account to continue.</p>
 
-    <section class="notice" id="auth-blocker" role="status" aria-live="polite">
+    <section class="form-message" id="auth-message" role="status" aria-live="polite" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3 4.5 6v5.3c0 4.7 3.2 7.8 7.5 9.7 4.3-1.9 7.5-5 7.5-9.7V6L12 3Z"/>
         <path d="M12 8v4m0 3h.01"/>
       </svg>
       <div>
-        <strong>Secure sign-in is not configured</strong>
-        <p>This static site has no server-side authentication or secure session API. Admin access is unavailable until that infrastructure is established.</p>
-        <p>No Owner account can be verified or safely bootstrapped from this repository. No credentials are accepted or stored here.</p>
+        <strong id="auth-message-title">Sign-in unavailable</strong>
+        <p id="auth-message-text"></p>
       </div>
     </section>
 
-    <form aria-describedby="auth-blocker">
-      <fieldset disabled>
-        <label for="admin-identity">
-          Username or email
-          <input id="admin-identity" name="identity" type="text" autocomplete="username" placeholder="Unavailable until authentication is configured">
-        </label>
-        <label for="admin-password">
-          Password
-          <span class="password-wrap">
-            <input id="admin-password" name="password" type="password" autocomplete="current-password" placeholder="Unavailable until authentication is configured">
-            <button class="password-toggle" type="button" aria-label="Show password" disabled>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
-            </button>
-          </span>
-        </label>
-        <button class="sign-in" type="submit">Sign in</button>
-      </fieldset>
-      <p class="form-note">Login controls remain disabled until sign-in can be verified server-side.</p>
+    <form id="admin-login" novalidate>
+      <label for="admin-identity">
+        Username
+        <input id="admin-identity" name="username" type="text" autocomplete="username" maxlength="128" required>
+      </label>
+      <label for="admin-password">
+        Password
+        <span class="password-wrap">
+          <input id="admin-password" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
+          <button class="password-toggle" id="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+          </button>
+        </span>
+      </label>
+      <button class="sign-in" id="sign-in" type="submit">Sign in</button>
+      <p class="form-note">Authorized Owner access only. Sessions expire after 8 hours.</p>
     </form>
 
     <hr class="divider">
     <a class="return-link" href="/">Return to the public website</a>
   </main>
+  <script>
+    (function () {
+      const form = document.getElementById('admin-login');
+      const username = document.getElementById('admin-identity');
+      const password = document.getElementById('admin-password');
+      const submit = document.getElementById('sign-in');
+      const message = document.getElementById('auth-message');
+      const messageTitle = document.getElementById('auth-message-title');
+      const messageText = document.getElementById('auth-message-text');
+      const toggle = document.getElementById('password-toggle');
+
+      function showMessage(title, text) {
+        messageTitle.textContent = title;
+        messageText.textContent = text;
+        message.hidden = false;
+      }
+
+      toggle.addEventListener('click', function () {
+        const revealing = password.type === 'password';
+        password.type = revealing ? 'text' : 'password';
+        toggle.setAttribute('aria-pressed', String(revealing));
+        toggle.setAttribute('aria-label', revealing ? 'Hide password' : 'Show password');
+      });
+
+      fetch('/api/admin/session', { credentials: 'same-origin' })
+        .then(function (response) {
+          if (response.status >= 500) {
+            showMessage('Sign-in unavailable', 'The secure sign-in service is temporarily unavailable.');
+            return null;
+          }
+          return response.json();
+        })
+        .then(function (result) {
+          if (result && result.authenticated === true) {
+            window.location.replace('/adminportal/dashboard');
+          }
+        })
+        .catch(function () {
+          showMessage('Sign-in unavailable', 'The secure sign-in service is temporarily unavailable.');
+        });
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+
+        message.hidden = true;
+        submit.disabled = true;
+        submit.textContent = 'Signing in…';
+
+        try {
+          const response = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ username: username.value, password: password.value })
+          });
+          const result = await response.json();
+
+          if (!response.ok) {
+            if (response.status === 401) {
+              showMessage('Sign-in failed', 'The username or password is incorrect.');
+            } else if (response.status === 429) {
+              showMessage('Please wait', 'Too many sign-in attempts. Try again later.');
+            } else {
+              showMessage('Sign-in unavailable', result.error || 'The secure sign-in service is temporarily unavailable.');
+            }
+            password.value = '';
+            password.focus();
+            return;
+          }
+
+          window.location.assign('/adminportal/dashboard');
+        } catch (error) {
+          showMessage('Sign-in unavailable', 'The secure sign-in service is temporarily unavailable.');
+          password.value = '';
+        } finally {
+          submit.disabled = false;
+          submit.textContent = 'Sign in';
+        }
+      });
+    }());
+  </script>
 </body>
 </html>

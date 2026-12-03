@@ -1,0 +1,236 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const test = require('node:test');
+const login = require('../api/admin/login');
+const session = require('../api/admin/session');
+const logout = require('../api/admin/logout');
+const dashboard = require('../api/admin/dashboard');
+
+const environmentNames = [
+  'ADMIN_USERNAME',
+  'ADMIN_PASSWORD',
+  'UPSTASH_REDIS_REST_URL',
+  'UPSTASH_REDIS_REST_TOKEN',
+  'VERCEL'
+];
+const originalEnvironment = Object.fromEntries(environmentNames.map(function (name) {
+  return [name, process.env[name]];
+}));
+const originalFetch = global.fetch;
+const testUsername = 'test-owner-' + crypto.randomBytes(8).toString('hex');
+const testPassword = crypto.randomBytes(32).toString('hex');
+const testRedisToken = crypto.randomBytes(32).toString('hex');
+let redis;
+let fetchCalls;
+
+function configureTestEnvironment() {
+  process.env.ADMIN_USERNAME = testUsername;
+  process.env.ADMIN_PASSWORD = testPassword;
+  process.env.UPSTASH_REDIS_REST_URL = 'https://redis.example.test';
+  process.env.UPSTASH_REDIS_REST_TOKEN = testRedisToken;
+  process.env.VERCEL = '1';
+  redis = new Map();
+  fetchCalls = 0;
+  global.fetch = async function (url, options) {
+    fetchCalls += 1;
+    assert.equal(url, process.env.UPSTASH_REDIS_REST_URL);
+    assert.equal(options.headers.Authorization, 'Bearer ' + process.env.UPSTASH_REDIS_REST_TOKEN);
+
+    const command = JSON.parse(options.body);
+    let result;
+    if (command[0] === 'EVAL') {
+      const key = command[3];
+      result = Number(redis.get(key) || 0) + 1;
+      redis.set(key, result);
+    } else if (command[0] === 'SET') {
+      redis.set(command[1], command[2]);
+      result = 'OK';
+    } else if (command[0] === 'GET') {
+      result = redis.has(command[1]) ? redis.get(command[1]) : null;
+    } else if (command[0] === 'DEL') {
+      result = redis.delete(command[1]) ? 1 : 0;
+    } else {
+      throw new Error('Unexpected mocked Redis command.');
+    }
+
+    return { ok: true, json: async function () { return { result: result }; } };
+  };
+}
+
+function restoreTestEnvironment() {
+  environmentNames.forEach(function (name) {
+    if (originalEnvironment[name] === undefined) delete process.env[name];
+    else process.env[name] = originalEnvironment[name];
+  });
+  global.fetch = originalFetch;
+}
+
+function makeRequest(method, url, body, headers) {
+  const serializedBody = body === undefined ? '' : JSON.stringify(body);
+  return {
+    method: method,
+    url: url,
+    body: body,
+    headers: Object.assign({
+      host: 'admin.example.test',
+      origin: 'https://admin.example.test',
+      'x-forwarded-host': 'admin.example.test',
+      'x-forwarded-proto': 'https',
+      'x-forwarded-for': '203.0.113.8',
+      'content-type': 'application/json',
+      'content-length': String(Buffer.byteLength(serializedBody))
+    }, headers || {})
+  };
+}
+
+function makeResponse() {
+  return {
+    headers: {},
+    statusCode: 200,
+    setHeader: function (name, value) { this.headers[name.toLowerCase()] = value; },
+    end: function (body) { this.body = body || ''; }
+  };
+}
+
+function responseBody(res) {
+  return res.body ? JSON.parse(res.body) : null;
+}
+
+function cookieFrom(res) {
+  return res.headers['set-cookie'].split(';')[0];
+}
+
+test.beforeEach(configureTestEnvironment);
+test.afterEach(restoreTestEnvironment);
+
+test('Owner login creates a protected, revocable session', async function () {
+  const loginResponse = makeResponse();
+  await login(makeRequest('POST', '/api/admin/login', {
+    username: testUsername,
+    password: testPassword
+  }), loginResponse);
+
+  assert.equal(loginResponse.statusCode, 200);
+  assert.deepEqual(responseBody(loginResponse), { authenticated: true, role: 'OWNER' });
+  assert.equal(loginResponse.body.includes(testPassword), false);
+  assert.equal(loginResponse.body.includes(testUsername), false);
+  assert.match(loginResponse.headers['set-cookie'], /HttpOnly/);
+  assert.match(loginResponse.headers['set-cookie'], /Secure/);
+  assert.match(loginResponse.headers['set-cookie'], /SameSite=Strict/);
+  assert.match(loginResponse.headers['set-cookie'], /Max-Age=28800/);
+  const cookie = cookieFrom(loginResponse);
+
+  const sessionResponse = makeResponse();
+  await session(makeRequest('GET', '/api/admin/session', undefined, { cookie: cookie }), sessionResponse);
+  assert.equal(sessionResponse.statusCode, 200);
+  assert.deepEqual(responseBody(sessionResponse), { authenticated: true, role: 'OWNER' });
+
+  const dashboardResponse = makeResponse();
+  await dashboard(makeRequest('GET', '/api/admin/dashboard', undefined, { cookie: cookie }), dashboardResponse);
+  assert.equal(dashboardResponse.statusCode, 200);
+  assert.match(dashboardResponse.body, /Owner Dashboard/);
+  assert.match(dashboardResponse.headers['content-security-policy'], /frame-ancestors 'none'/);
+
+  const logoutResponse = makeResponse();
+  await logout(makeRequest('POST', '/api/admin/logout', {}, { cookie: cookie }), logoutResponse);
+  assert.equal(logoutResponse.statusCode, 200);
+  assert.deepEqual(responseBody(logoutResponse), { signedOut: true });
+  assert.match(logoutResponse.headers['set-cookie'], /Max-Age=0/);
+
+  const rejectedSession = makeResponse();
+  await session(makeRequest('GET', '/api/admin/session', undefined, { cookie: cookie }), rejectedSession);
+  assert.equal(rejectedSession.statusCode, 200);
+  assert.deepEqual(responseBody(rejectedSession), { authenticated: false });
+});
+
+test('invalid credentials are generic and login rejects unsafe requests', async function () {
+  const wrongUsername = makeResponse();
+  await login(makeRequest('POST', '/api/admin/login', {
+    username: testUsername + '-wrong',
+    password: testPassword
+  }), wrongUsername);
+
+  const wrongPassword = makeResponse();
+  await login(makeRequest('POST', '/api/admin/login', {
+    username: testUsername,
+    password: 'wrong-password'
+  }), wrongPassword);
+
+  assert.equal(wrongUsername.statusCode, 401);
+  assert.equal(wrongPassword.statusCode, 401);
+  assert.deepEqual(responseBody(wrongUsername), responseBody(wrongPassword));
+
+  const wrongMethod = makeResponse();
+  await login(makeRequest('GET', '/api/admin/login'), wrongMethod);
+  assert.equal(wrongMethod.statusCode, 405);
+  assert.equal(wrongMethod.headers.allow, 'POST');
+
+  const queryCredentials = makeResponse();
+  await login(makeRequest('POST', '/api/admin/login?username=' + encodeURIComponent(testUsername), {
+    username: testUsername,
+    password: testPassword
+  }), queryCredentials);
+  assert.equal(queryCredentials.statusCode, 400);
+
+  const foreignOrigin = makeResponse();
+  await login(makeRequest('POST', '/api/admin/login', {
+    username: testUsername,
+    password: testPassword
+  }, { origin: 'https://attacker.example' }), foreignOrigin);
+  assert.equal(foreignOrigin.statusCode, 403);
+});
+
+test('shared rate limiting rejects repeated failures', async function () {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const res = makeResponse();
+    await login(makeRequest('POST', '/api/admin/login', {
+      username: testUsername,
+      password: 'wrong-password'
+    }), res);
+    assert.equal(res.statusCode, 401);
+  }
+
+  const limited = makeResponse();
+  await login(makeRequest('POST', '/api/admin/login', {
+    username: testUsername,
+    password: 'wrong-password'
+  }), limited);
+  assert.equal(limited.statusCode, 429);
+  assert.equal(limited.headers['retry-after'], '900');
+});
+
+test('missing server configuration fails closed without contacting storage', async function () {
+  delete process.env.ADMIN_PASSWORD;
+  const res = makeResponse();
+  await login(makeRequest('POST', '/api/admin/login', {
+    username: testUsername,
+    password: testPassword
+  }), res);
+
+  assert.equal(res.statusCode, 503);
+  assert.deepEqual(responseBody(res), { error: 'Sign-in is temporarily unavailable.' });
+  assert.equal(fetchCalls, 0);
+});
+
+test('missing Upstash configuration fails closed', async function () {
+  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  const res = makeResponse();
+  await login(makeRequest('POST', '/api/admin/login', {
+    username: testUsername,
+    password: testPassword
+  }), res);
+
+  assert.equal(res.statusCode, 503);
+  assert.deepEqual(responseBody(res), { error: 'Sign-in is temporarily unavailable.' });
+  assert.equal(fetchCalls, 0);
+});
+
+test('dashboard redirects when no valid Owner session is present', async function () {
+  const res = makeResponse();
+  await dashboard(makeRequest('GET', '/api/admin/dashboard'), res);
+  assert.equal(res.statusCode, 302);
+  assert.equal(res.headers.location, '/adminportal');
+  assert.match(res.headers['set-cookie'], /Max-Age=0/);
+});
