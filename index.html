@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&display=swap" rel="stylesheet">
 <title>Sihinayata Kotiyak | Online Registration</title>
 <style>
 :root{--navy-900:#050a1f;--navy-800:#0a1230;--navy-700:#101a44;--blue-600:#1d3fae;--blue-500:#2f5ce0;--blue-400:#5b8dff;--gold-300:#fff3c4;--gold-400:#f0cd6a;--gold-500:#e7bb4c;--gold-700:#a6791f;--text:#eaf0ff;--text-dim:#9fb0d9;--danger:#ff6b6b;--sans:"Segoe UI",system-ui,Roboto,sans-serif;font:16px/1.5 var(--sans);color:var(--text);color-scheme:dark;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;box-sizing:border-box}
@@ -261,6 +262,65 @@ html[data-theme=light] .res{background:#fffffff2}
 @keyframes shim{to{background-position:-220% 0}}
 html[data-theme=light] .gal .g.ph{background:linear-gradient(110deg,#e3e9ff 30%,#fff 50%,#e3e9ff 70%) 0 0/220% 100%}
 @media (prefers-reduced-motion:reduce){.tile,.gal .g,.res{animation:none!important}}
+
+.sup.wa{align-items:center}
+.sup .num{display:block;margin-top:2px;font-size:13px;letter-spacing:.3px;color:var(--text-dim);font-variant-numeric:tabular-nums}
+.sup .wa-go{flex:none;padding:7px 11px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.3px;color:#052e16;background:linear-gradient(135deg,#7df0a8,#25d366);box-shadow:0 4px 12px #25d36640}
+.sup.wa:hover .wa-go{filter:brightness(1.08)}
+.sup.wa:focus-visible{outline:3px solid #fff;outline-offset:2px}
+html[data-theme=light] .sup .num{color:#5b6b8f}
+
+
+.ab{text-align:left;margin-top:6px}
+.ab-lead{margin:0 0 6px;padding:14px 16px;text-align:center;font-weight:600;line-height:1.6;color:var(--gold-300);border:1px solid #e7bb4c59;border-radius:14px;background:linear-gradient(135deg,#1d3fae40,#101a4480)}
+.ab-sec{margin-top:26px}
+.ab-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e7bb4c40}
+.ab-no{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font-size:15px;font-weight:800;color:#241a00;background:linear-gradient(135deg,var(--gold-300),var(--gold-500) 55%,var(--gold-700));box-shadow:0 6px 16px #e7bb4c40}
+.ab-head h2{margin:0;font-size:clamp(17px,4.6vw,20px);font-weight:700;line-height:1.3;color:var(--gold-300)}
+.ab-head small{display:block;margin-top:2px;font-size:11px;letter-spacing:1.2px;color:var(--text-dim)}
+.ab p{margin:0 0 12px;font-size:14.5px;line-height:1.75;color:var(--text)}
+.ab-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.ab-list li{position:relative;padding:10px 12px 10px 38px;font-size:14.5px;line-height:1.6;border:1px solid #5b8dff33;border-radius:10px;background:#050a1f66}
+.ab-list li::before{content:"";position:absolute;left:12px;top:13px;width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,var(--gold-300),var(--gold-500))}
+.ab-list li::after{content:"";position:absolute;left:17.5px;top:16.5px;width:4px;height:7px;border:solid #241a00;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ab-cards{display:grid;gap:12px}
+.ab-card{padding:16px;border:1px solid #e7bb4c59;border-radius:16px;background:linear-gradient(160deg,#1d3fae40,#101a44cc);box-shadow:0 8px 24px #0000004d;animation:menuIn .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*.08s + .1s);transition:transform .2s,border-color .2s}
+.ab-card:hover{transform:translateY(-2px);border-color:var(--gold-400)}
+.ab-emo{display:grid;place-items:center;width:46px;height:46px;margin-bottom:10px;font-size:24px;border-radius:14px;background:#050a1f99;border:1px solid #e7bb4c4d}
+.ab-card h3{margin:0;font-size:16.5px;font-weight:700;line-height:1.4;color:var(--gold-300)}
+.ab-card small{display:block;margin:2px 0 8px;font-size:10.5px;letter-spacing:1.1px;color:var(--text-dim)}
+.ab-card p{margin:8px 0 0;font-size:14px;line-height:1.65;color:var(--text-dim)}
+.ab-quote{margin:0;padding:18px 18px 18px 20px;font-size:15px;line-height:1.8;font-weight:500;border-left:4px solid var(--gold-500);border-radius:4px 14px 14px 4px;background:linear-gradient(135deg,#1d3fae33,#050a1f80)}
+.ab-vals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:380px){.ab-vals{grid-template-columns:1fr}}
+.ab-val{padding:14px 12px;border:1px solid #e7bb4c40;border-radius:14px;background:#101a4499;text-align:center}
+.ab-val b{display:block;font-size:15.5px;color:var(--gold-300)}
+.ab-val small{display:block;margin:2px 0 8px;font-size:9.5px;letter-spacing:1px;color:var(--gold-500)}
+.ab .ab-val p{margin:0;font-size:12.8px;line-height:1.55;color:var(--text-dim)}
+.ab-msg{padding:18px;border:1px solid #e7bb4c59;border-radius:16px;background:linear-gradient(160deg,#2f5ce026,#e7bb4c1a)}
+.ab-msg p:first-child{font-size:16px;font-weight:700;color:var(--gold-300)}
+.ab-msg p:last-child{margin-bottom:0}
+.ab-foot{margin-top:28px;padding:20px 16px;text-align:center;border-top:1px solid #e7bb4c40}
+.ab-foot b{display:block;margin-bottom:8px;font-size:19px;background:linear-gradient(100deg,var(--gold-300),var(--gold-500) 50%,var(--gold-300));-webkit-background-clip:text;background-clip:text;color:#0000}
+.ab-foot p{font-size:14px;color:var(--text-dim)}
+.ab .ab-end{margin:0;font-weight:700;color:var(--gold-300)}
+html[data-theme=light] .ab p,html[data-theme=light] .ab-list li{color:#101a44}
+html[data-theme=light] .ab-lead,html[data-theme=light] .ab-card,html[data-theme=light] .ab-val,html[data-theme=light] .ab-list li,html[data-theme=light] .ab-quote,html[data-theme=light] .ab-msg{background:#fffffff2;border-color:#c9a24a88}
+html[data-theme=light] .ab-head h2,html[data-theme=light] .ab-card h3,html[data-theme=light] .ab-val b,html[data-theme=light] .ab-lead,html[data-theme=light] .ab-msg p:first-child,html[data-theme=light] .ab .ab-end{color:#8a6200}
+html[data-theme=light] .ab-card p,html[data-theme=light] .ab .ab-val p,html[data-theme=light] .ab-head small,html[data-theme=light] .ab-card small,html[data-theme=light] .ab-foot p{color:#4a5a80}
+html[data-theme=light] .ab-emo{background:#fff6dd}
+@media (prefers-reduced-motion:reduce){.ab-card{animation:none}}
+
+.card{container-type:inline-size}
+.site-foot{margin:24px calc(-1 * clamp(14px,3vw,22px)) 0;padding-top:14px;border-top:1px solid #e7bb4c33;text-align:center}
+.site-foot p{margin:0;white-space:nowrap;font-family:"Barlow Semi Condensed","Segoe UI",system-ui,sans-serif;font-size:8.5px;font-size:clamp(7px,2.55cqw,10.5px);font-weight:500;letter-spacing:.4px;color:var(--text-dim)}
+.site-foot b{font-weight:700;color:var(--gold-400)}
+.site-foot i{font-style:normal;margin:0 .8em;color:#e7bb4c80}
+.site-foot a{font-weight:700;color:var(--gold-300);text-decoration:none;border-bottom:1px dashed #e7bb4c99;transition:color .2s,border-color .2s}
+.site-foot a:hover{color:var(--gold-500);border-bottom-color:var(--gold-500)}
+.site-foot a:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:3px}
+html[data-theme=light] .site-foot p{color:#5b6b8f}
+html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8a6200}
 </style>
 </head>
 <body>
@@ -384,7 +444,7 @@ html[data-theme=light] .gal .g.ph{background:linear-gradient(110deg,#e3e9ff 30%,
     </div>
     <div class="view" id="viewSupport" hidden>
       <h1 class="title sin">සහාය</h1>
-      <p class="subtitle sin">ඔබට උදව්වක් අවශ්‍යද? අප හා සම්බන්ධ වන්න</p>
+      <p class="subtitle sin">ඔබට උදව්වක් අවශ්‍යද? WhatsApp හරහා අප හා සම්බන්ධ වන්න</p>
       <div class="board sin" id="supportList"></div>
       <p class="swipe-hint sin" aria-hidden="true">← ආපසු යාමට වමේ සිට දකුණට swipe කරන්න</p>
     </div>
@@ -463,17 +523,43 @@ html[data-theme=light] .gal .g.ph{background:linear-gradient(110deg,#e3e9ff 30%,
       <div class="board sin" id="socialList"></div>
       <p class="swipe-hint sin" aria-hidden="true">← ආපසු යාමට වමේ සිට දකුණට swipe කරන්න</p>
     </div>
+    <div class="view" id="viewAdmin" hidden>
+      <h1 class="title">Admin</h1>
+      <div id="admLogin">
+        <p class="subtitle">Sign in to continue</p>
+        <form id="admForm" autocomplete="off" novalidate>
+          <label class="field"><span class="field-label">Username</span><input id="admUser" type="text" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+          <label class="field"><span class="field-label">Password</span><input id="admPass" type="password" autocomplete="current-password"></label>
+          <span class="field-error" id="admErr" role="alert"></span>
+          <button class="btn full" id="admGo" type="submit">Sign in</button>
+        </form>
+      </div>
+      <div id="admDash" hidden>
+        <p class="subtitle" id="admCount"></p>
+        <label class="field"><span class="field-label">Search</span><input id="admQ" type="search" placeholder="Name, category or reference"></label>
+        <div id="admList" style="display:grid;gap:8px;margin:10px 0 14px;max-height:46vh;overflow:auto"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="admCsv" type="button">Export CSV</button>
+          <button class="btn alt" id="admOut" type="button">Sign out</button>
+        </div>
+        <p class="swipe-hint" style="margin-top:12px">Shows registrations saved in this browser only.</p>
+      </div>
+    </div>
     <div class="view" id="viewAbout" hidden>
       <h1 class="title sin">වැඩසටහන ගැන</h1>
-      <p class="subtitle sin">සිහිනයට කෝටියක් · Sihinayata Kotiyak</p>
-      <div class="doc sin" id="aboutBox">
-        <p>සිහිනයට කෝටියක් යනු ඔබේ සිහිනය සැබෑ කරගැනීමට ලැබෙන අවස්ථාවකි.</p>
-        <p>තනි පුද්ගලයෙකු, යුවළක් හෝ පවුලක් ලෙස ලියාපදිංචි වී, ඔබේ සිහිනය අපට පවසන්න.</p>
-        <ol>
-          <li>ලියාපදිංචි වන්න</li>
-          <li>ටිකට් එක (reference අංකය සහ QR කේතය) ලබාගන්න</li>
-          <li>ඕඩිෂන් එකට සහභාගී වන්න</li>
-        </ol>
+      <p class="subtitle sin">🌟 සිහිනයට කෝටියක් 🌟</p>
+      <div class="ab sin" id="aboutBox">
+        <p class="ab-lead">සිහිනයට කෝටියක් අත්දැකීම් ලබා දෙමින් තමාගේ සිහිනය සැබෑ කරන එකම ප්‍රශ්නෝත්තර වැඩසටහන්</p>
+        <section class="ab-sec"><div class="ab-head"><span class="ab-no">01</span><div><h2>හැඳින්වීම</h2><small>INTRODUCTION</small></div></div><p>සිහිනයට කෝටියක් යනු දැනුම, අත්දැකීම්, අභියෝග, අවස්ථා සහ ජයග්‍රහණ එකට එක් කරමින් සහභාගීවන්නන්ගේ ජීවිතයට වටිනා අත්දැකීම් එක් කිරීමටත්, ඔවුන්ගේ අනාගත සිහින හා අරමුණු සැබෑ කරගැනීමට දිරිගැන්වීමටත් අරමුණු කරගත් සුවිශේෂී ප්‍රශ්නෝත්තර වැඩසටහන් මාලාවකි.</p><p>මෙය හුදෙක් ප්‍රශ්නවලට පිළිතුරු සපයමින් ජයග්‍රාහකයන් තෝරාගන්නා සාමාන්‍ය තරගයක් පමණක් නොවේ. දැනුමෙන් පිරිපුන්, අභියෝගවලට සාර්ථකව මුහුණ දිය හැකි, තම හැකියාවන් පිළිබඳ විශ්වාසයක් ඇති සහ අනාගතය පිළිබඳ පැහැදිලි දැක්මක් සහිත පරපුරක් බිහිකිරීම සඳහා අවස්ථා නිර්මාණය කරන වැඩසටහනකි.</p><p>සෑම පුද්ගලයෙකුටම තමන්ගේම වූ සිහිනයක් ඇත. ඇතැමෙකුගේ සිහිනය වෛද්‍යවරයෙකු වීමයි. තවත් අයෙකුගේ සිහිනය ඉංජිනේරුවෙකු, ගුවන් නියමුවෙකු, ව්‍යවසායකයෙකු, විද්‍යාඥයෙකු හෝ සාර්ථක වෘත්තිකයෙකු වීම විය හැකිය. එවැනි විවිධ සිහින දකින පුද්ගලයන්ට තම දැනුම හා හැකියාවන් වර්ධනය කරගැනීමටත්, නව අත්දැකීම් ලබාගැනීමටත්, තම අනාගත ගමනට අවශ්‍ය ආත්මවිශ්වාසය ගොඩනඟා ගැනීමටත් අවස්ථා සලසා දීම අපගේ ප්‍රධාන අරමුණකි.</p></section>
+        <section class="ab-sec"><div class="ab-head"><span class="ab-no">02</span><div><h2>වැඩසටහනේ ප්‍රධාන අරමුණ</h2><small>MAIN OBJECTIVE</small></div></div><p>දැනුම යනු පුද්ගලයෙකුගේ ජීවිතය වෙනස් කළ හැකි ප්‍රබලම සම්පතකි. එම දැනුම ප්‍රායෝගික අත්දැකීම් සමඟ එක් කරමින්, පුද්ගලයන්ගේ දක්ෂතා හඳුනාගෙන ඒවා තවදුරටත් වර්ධනය කිරීමට අවස්ථාව ලබාදීම සිහිනයට කෝටියක් වැඩසටහනේ මූලික අරමුණයි.</p><p>මෙම වැඩසටහන තුළින්:</p><ul class="ab-list"><li>දැනුම හා සාමාන්‍ය දැනුම වර්ධනය කිරීම.</li><li>විවිධ ක්ෂේත්‍ර පිළිබඳ නව දැනුම ලබාදීම.</li><li>තාර්කිකව සිතීමේ හා තීරණ ගැනීමේ හැකියාව වර්ධනය කිරීම.</li><li>අභියෝගවලට මුහුණදීමේ හැකියාව වර්ධනය කිරීම.</li><li>තරගකාරීත්වය තුළින් තම හැකියාවන් හඳුනාගැනීමට අවස්ථාව ලබාදීම.</li><li>නව මිතුරු සබඳතා සහ සාමූහිකත්වය ගොඩනැඟීම.</li><li>නායකත්වය, සන්නිවේදනය සහ කණ්ඩායම් ක්‍රියාකාරකම් ප්‍රවර්ධනය කිරීම.</li><li>සහභාගීවන්නන්ගේ අනාගත සිහින හා අරමුණු කරා යාමට දිරිගැන්වීම.</li><li>ජයග්‍රහණ පමණක් නොව පරාජයන් තුළින්ද ඉගෙනගැනීමට හුරු කිරීම.</li></ul></section>
+        <section class="ab-sec"><div class="ab-head"><span class="ab-no">03</span><div><h2>අපගේ වැඩසටහන්</h2><small>OUR PROGRAMS</small></div></div><div class="ab-cards"><article class="ab-card" style="--i:0"><span class="ab-emo" aria-hidden="true">🧠</span><h3>01. සජීවී ප්‍රශ්නෝත්තර වැඩසටහන්</h3><small>LIVE QUIZ PROGRAMS</small><p>සහභාගීවන්නන්ට සෘජුවම සම්බන්ධ වී තම දැනුම හා හැකියාවන් උරගා බැලිය හැකි සජීවී ප්‍රශ්නෝත්තර වැඩසටහන් පැවැත්වීම. මෙහිදී විවිධ විෂය ක්ෂේත්‍ර ආවරණය වන පරිදි ප්‍රශ්න ඉදිරිපත් කරමින්, තරගකාරී හා විනෝදාත්මක පරිසරයක් නිර්මාණය කරනු ලැබේ.</p></article><article class="ab-card" style="--i:1"><span class="ab-emo" aria-hidden="true">💻</span><h3>02. Online Quiz Competitions</h3><p>අන්තර්ජාලය ඔස්සේ විවිධ ප්‍රදේශවල සිටින සහභාගීවන්නන්ට එකම වැඩසටහනකට සම්බන්ධ වීමට අවස්ථාව ලබාදීම.</p></article><article class="ab-card" style="--i:2"><span class="ab-emo" aria-hidden="true">📚</span><h3>03. පුහුණු ප්‍රශ්නෝත්තර වැඩසටහන්</h3><small>PRACTICE QUIZ PROGRAMS</small><p>තරග සඳහා සූදානම් වීමටත්, තම දැනුම පරීක්ෂා කරගැනීමටත්, දුර්වලතා හඳුනාගෙන වැඩිදියුණු කරගැනීමටත් පුහුණු වැඩසටහන් ක්‍රියාත්මක කිරීම.</p></article><article class="ab-card" style="--i:3"><span class="ab-emo" aria-hidden="true">🏆</span><h3>04. ත්‍යාග හා ජයග්‍රාහක ඇගයීම්</h3><small>AWARDS &amp; RECOGNITION</small><p>දක්ෂතා පෙන්වන සහ ජයග්‍රහණ ලබාගන්නා සහභාගීවන්නන් ඇගයීම සඳහා ත්‍යාග, සහතිකපත් සහ විශේෂ පිළිගැනීම් ලබාදීමේ වැඩසටහන් සංවිධානය කිරීම.</p></article><article class="ab-card" style="--i:4"><span class="ab-emo" aria-hidden="true">👥</span><h3>05. සාමාජිකත්ව හා නායකත්ව වැඩසටහන්</h3><small>MEMBERSHIP &amp; LEADERSHIP PROGRAMS</small><p>වැඩසටහනේ ක්‍රියාකාරකම්වලට දායක වීමට කැමති පුද්ගලයන්ට සාමාජිකත්ව අවස්ථා ලබාදීම සහ සංවිධානාත්මක කටයුතු, නායකත්වය, වගකීම් දැරීම හා කණ්ඩායම් ක්‍රියාකාරකම් පිළිබඳ අත්දැකීම් ලබාගැනීමට අවස්ථා නිර්මාණය කිරීම.</p></article><article class="ab-card" style="--i:5"><span class="ab-emo" aria-hidden="true">🌍</span><h3>06. විශේෂ දැනුම් වැඩසටහන්</h3><small>SPECIAL KNOWLEDGE PROGRAMS</small><p>විද්‍යාව, තාක්ෂණය, ඉතිහාසය, භූගෝල විද්‍යාව, ක්‍රීඩා, කලාව, ව්‍යාපාර, නවෝත්පාදන සහ සාමාන්‍ය දැනුම ඇතුළු විවිධ ක්ෂේත්‍ර ඔස්සේ විශේෂ වැඩසටහන් පැවැත්වීම.</p></article></div></section>
+        <section class="ab-sec"><div class="ab-head"><span class="ab-no">04</span><div><h2>අපගේ විශේෂත්වය</h2><small>WHAT MAKES US DIFFERENT?</small></div></div><p>සිහිනයට කෝටියක් වැඩසටහනේ විශේෂත්වය වන්නේ සහභාගීවන්නන්ගේ ජයග්‍රහණ පමණක් නොව ඔවුන් ලබාගන්නා අත්දැකීම් සහ පුද්ගලික වර්ධනයද වැදගත් කොට සැලකීමයි.</p><p>අපගේ අදහස අනුව සෑම ප්‍රශ්නයක්ම අලුත් දෙයක් ඉගෙනගැනීමට අවස්ථාවකි. සෑම තරගයක්ම තම හැකියාවන් හඳුනාගැනීමට අවස්ථාවකි. සෑම අත්දැකීමක්ම අනාගතය වෙනුවෙන් වටිනා පාඩමකි.</p><p>අපි ජයග්‍රාහකයන් පමණක් නිර්මාණය කිරීමට නොව, ජයග්‍රහණය සඳහා උත්සාහ කරන, අභියෝග හමුවේ නොසැලෙන සහ තම සිහින වෙනුවෙන් කැපවෙන පුද්ගලයන් දිරිගැන්වීමට උත්සාහ කරමු.</p></section>
+        <section class="ab-sec"><div class="ab-head"><span class="ab-no">05</span><div><h2>අපගේ දැක්ම</h2><small>OUR VISION</small></div></div><blockquote class="ab-quote">දැනුමෙන්, අත්දැකීම්වලින් සහ ආත්මවිශ්වාසයෙන් පිරිපුන්, තම සිහින හඳුනාගෙන ඒවා සැබෑ කරගැනීම සඳහා අධිෂ්ඨානයෙන් කටයුතු කරන දක්ෂ, නිර්මාණශීලී හා අනාගතයට සූදානම් පරපුරක් බිහිකිරීමට දායක වීම.</blockquote></section>
+        <section class="ab-sec"><div class="ab-head"><span class="ab-no">06</span><div><h2>අපගේ මෙහෙවර</h2><small>OUR MISSION</small></div></div><ul class="ab-list"><li>සියලුම සහභාගීවන්නන්ට දැනුම පෙන්වීමට සමාන අවස්ථා නිර්මාණය කිරීම.</li><li>අලුත් දැනුම හා වටිනා අත්දැකීම් ලබාගැනීමට අවස්ථා සැලසීම.</li><li>ප්‍රශ්නෝත්තර වැඩසටහන් විනෝදාත්මක හා අධ්‍යාපනික අත්දැකීමක් බවට පත් කිරීම.</li><li>දක්ෂතා හඳුනාගෙන ඒවා වැඩිදියුණු කිරීමට දිරිගැන්වීම.</li><li>තරුණ පරපුර තුළ නායකත්වය, නිර්මාණශීලීත්වය හා වගකීම් සහගත බව වර්ධනය කිරීම.</li><li>සිහින දකින පුද්ගලයන්ට තම අරමුණු කරා යාමට දිරිගැන්වීම.</li></ul></section>
+        <section class="ab-sec"><div class="ab-head"><span class="ab-no">07</span><div><h2>අපගේ වටිනාකම්</h2><small>OUR VALUES</small></div></div><div class="ab-vals"><div class="ab-val"><b>දැනුම</b><small>KNOWLEDGE</small><p>නිරන්තරයෙන් ඉගෙනගැනීම හා දැනුම බෙදාගැනීම.</p></div><div class="ab-val"><b>අවස්ථා</b><small>OPPORTUNITIES</small><p>සෑම දෙනාටම තම දක්ෂතා පෙන්වීමට අවස්ථා ලබාදීම.</p></div><div class="ab-val"><b>අත්දැකීම්</b><small>EXPERIENCES</small><p>ජීවිතයට වටිනා අත්දැකීම් එකතු කිරීම.</p></div><div class="ab-val"><b>සාධාරණත්වය</b><small>FAIRNESS</small><p>සියලුම සහභාගීවන්නන්ට සාධාරණ හා ගෞරවනීය අවස්ථා සැලසීම.</p></div><div class="ab-val"><b>සාමූහිකත්වය</b><small>TEAMWORK</small><p>එකිනෙකාට සහයෝගය දක්වමින් ඉදිරියට යාම.</p></div><div class="ab-val"><b>අධිෂ්ඨානය</b><small>DETERMINATION</small><p>තම සිහින වෙනුවෙන් උත්සාහ කිරීම හා අභියෝග ජයගැනීම.</p></div></div></section>
+        <section class="ab-sec"><div class="ab-head"><span class="ab-no">08</span><div><h2>අප සමඟ එක්වන්න</h2><small>JOIN US</small></div></div><p>ඔබ පාසල් සිසුවෙකු වුවත්, විශ්වවිද්‍යාල සිසුවෙකු වුවත්, තරුණයෙකු වුවත්, දැනුම හා අත්දැකීම් ලබාගැනීමට කැමති ඕනෑම අයෙකුට සිහිනයට කෝටියක් සමඟ සම්බන්ධ වීමට අවස්ථාව ඇත.</p><p>ඔබට සහභාගීවන්නෙකු ලෙස, සාමාජිකයෙකු ලෙස හෝ සංවිධානාත්මක කටයුතුවලට දායක වන අයෙකු ලෙස අප සමඟ එක්විය හැකිය.</p><p>ඔබගේ දක්ෂතාවයට සීමාවක් නොමැත. ඔබගේ සිහිනයට සීමාවක් නොමැත. අවශ්‍ය වන්නේ එම සිහිනය සැබෑ කරගැනීම සඳහා නිවැරදි අවස්ථා සොයාගෙන අධිෂ්ඨානයෙන් ඉදිරියට යාමයි.</p></section>
+        <section class="ab-sec"><div class="ab-head"><span class="ab-no">09</span><div><h2>අවසාන පණිවිඩය</h2><small>OUR MESSAGE</small></div></div><div class="ab-msg"><p>අද ඔබ දකින කුඩා සිහිනය හෙට ඔබගේ ජීවිතයේ විශාල ජයග්‍රහණයක් බවට පත්විය හැකිය.</p><p>දැනුම සොයන්න. අත්දැකීම් ලබාගන්න. අභියෝග භාරගන්න. ඔබගේ හැකියාවන් විශ්වාස කරන්න. ඔබගේ සිහිනය වෙනුවෙන් කැපවෙන්න.</p><p>මන්ද, සෑම විශාල ජයග්‍රහණයක් පිටුපසම කුඩා සිහිනයක් සහ එය සැබෑ කරගැනීමට ගත් උත්සාහයක් පවතින බැවිනි.</p></div></section>
+        <div class="ab-foot"><b>🌟 සිහිනයට කෝටියක්</b><p>අත්දැකීම් ලබා දෙමින් තම සිහිනය සැබෑ කරගැනීමට මඟ පෙන්වන ප්‍රශ්නෝත්තර වැඩසටහන – සිහිනයට කෝටියක්.</p><p class="ab-end">දැනුමෙන් පිරිපුන් වෙමු. අත්දැකීම්වලින් ශක්තිමත් වෙමු. අපගේ සිහින සැබෑ කරගනිමු!</p></div>
       </div>
       <p class="swipe-hint sin" aria-hidden="true">← ආපසු යාමට වමේ සිට දකුණට swipe කරන්න</p>
     </div>
@@ -495,6 +581,9 @@ html[data-theme=light] .gal .g.ph{background:linear-gradient(110deg,#e3e9ff 30%,
       </div>
       <p class="swipe-hint sin" aria-hidden="true">← ආපසු යාමට වමේ සිට දකුණට swipe කරන්න</p>
     </div>
+    <footer class="site-foot">
+      <p>All Rights Reserved by <b>Sihinayata Kotiyak</b><i aria-hidden="true">|</i>Created and Developed by <a href="https://mi-cortex-x-inc.vercel.app" target="_blank" rel="noopener">MI Cortex X Inc.</a></p>
+    </footer>
   </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -706,10 +795,10 @@ html[data-theme=light] .gal .g.ph{background:linear-gradient(110deg,#e3e9ff 30%,
   // ===== Support contact details: fill these in =====
   var SUPPORT={ phone:'', whatsapp:'', email:'', hours:'' };   // e.g. phone:'0771234567', whatsapp:'94771234567', email:'support@example.lk', hours:'සඳුදා - සිකුරාදා  8.30 - 5.30'
   // ===== Social media links: fill these in =====
-  var SOCIAL={ facebook:'', youtube:'', tiktok:'', instagram:'' };   // full https:// links
+  var SOCIAL={ facebook:'https://www.facebook.com/share/18yFdbL7VY/', youtube:'https://www.youtube.com/channel/UC_6fIwUK07D6jfzgrA_IXCQ', instagram:'https://www.instagram.com/sihinayata_kotiyak?utm_source=qr&fqnt=MWRpZGJrZWtld25p' };   // full https:// links
   // ===== Gallery / winners: add items like {title:'ජයග්‍රාහක නම', img:'https://.../photo.jpg'} =====
   var GALLERY=[];
-  var VIEWS=['Home','Reg','Board','Contact','Support','Check','Ticket','Terms','Faq','Social','About','Gallery','Share'];
+  var VIEWS=['Home','Reg','Board','Contact','Support','Check','Ticket','Terms','Faq','Social','About','Gallery','Share','Admin'];
   function show(n){
     VIEWS.forEach(function(v){ $('view'+v).hidden=(v!==n); });
     window.scrollTo(0,0);
@@ -757,42 +846,91 @@ html[data-theme=light] .gal .g.ph{background:linear-gradient(110deg,#e3e9ff 30%,
     }
     list.appendChild(d);
   });
-  // support list
+  // support list (WhatsApp contacts)
   (function(){
-    var P={
-      phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
-      whatsapp:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.2-1.8-1-.8.7a3 3 0 0 1-1.7-1.7l.7-.8-1-1.8z"/>',
-      email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
-      hours:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
-    };
-    var rows=[
-      ['phone','දුරකථන අංකය',SUPPORT.phone,SUPPORT.phone&&'tel:'+SUPPORT.phone.replace(/\s/g,'')],
-      ['whatsapp','WhatsApp',SUPPORT.whatsapp,SUPPORT.whatsapp&&'https://wa.me/'+SUPPORT.whatsapp.replace(/\D/g,'')],
-      ['email','Email',SUPPORT.email,SUPPORT.email&&'mailto:'+SUPPORT.email],
-      ['hours','සහාය ලබාදෙන වේලාවන්',SUPPORT.hours,'']
+    var WA='<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.2-1.8-1-.8.7a3 3 0 0 1-1.7-1.7l.7-.8-1-1.8z"/>';
+    var CONTACTS=[
+      {label:'නිල දුරකථන අංකය', name:'Sihinayata Kotiyak Official', num:'+94 75 649 8157'},
+      {label:'ඔබට ඇතිවන ලියාපදිංචි ගැටළු', name:'M.S.M. Ashmath', num:'+94 76 808 5428'},
+      {label:'අනෙකුත් ඕනෑම ගැටළුවක්', name:'Maryam Arafath', num:'+94 78 628 8275'}
     ];
     var box=$('supportList');
-    rows.forEach(function(r,i){
-      var el=document.createElement(r[3]?'a':'div'); el.className='sup'+(r[2]?'':' empty'); el.style.setProperty('--i',i);
-      if(r[3]){ el.href=r[3]; if(r[0]==='whatsapp') { el.target='_blank'; el.rel='noopener'; } }
+    CONTACTS.forEach(function(c,i){
+      var el=document.createElement('a'); el.className='sup wa'; el.style.setProperty('--i',i);
+      el.href='https://wa.me/'+c.num.replace(/\D/g,''); el.target='_blank'; el.rel='noopener';
+      el.setAttribute('aria-label','WhatsApp: '+c.name+' '+c.num);
       var ico=document.createElement('span'); ico.className='menu-ico';
-      ico.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+P[r[0]]+'</svg>';
-      var t=document.createElement('div'); t.style.minWidth=0;
-      var b=document.createElement('b'); b.textContent=r[1];
-      var v=document.createElement('span'); v.className='v'; v.textContent=r[2]||'ඉක්මනින් එක් කරනු ලැබේ';
-      t.appendChild(b); t.appendChild(v); el.appendChild(ico); el.appendChild(t); box.appendChild(el);
+      ico.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+WA+'</svg>';
+      var t=document.createElement('div'); t.style.minWidth='0'; t.style.flex='1';
+      var b=document.createElement('b'); b.textContent=c.label;
+      var n=document.createElement('span'); n.className='v'; n.textContent=c.name;
+      var p=document.createElement('span'); p.className='num'; p.textContent=c.num;
+      t.appendChild(b); t.appendChild(n); t.appendChild(p);
+      var go=document.createElement('span'); go.className='wa-go'; go.setAttribute('aria-hidden','true'); go.textContent='WhatsApp';
+      el.appendChild(ico); el.appendChild(t); el.appendChild(go); box.appendChild(el);
     });
   })();
   // ---- social ----
   (function(){
     var P={facebook:'<path d="M14 8h2V5h-2.5A3.5 3.5 0 0 0 10 8.5V11H8v3h2v6h3v-6h2.2l.5-3H13V8.7c0-.4.3-.7 1-.7z"/>',youtube:'<rect x="2.5" y="6" width="19" height="12" rx="3.5"/><path d="M10 9.5v5l4.5-2.5z"/>',tiktok:'<path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5M14 4c.4 2.3 2 3.8 4.5 4"/>',instagram:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8v.01"/>'};
-    var N={facebook:'Facebook',youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram'}, box=$('socialList'), i=0;
+    var N={facebook:'Facebook',youtube:'YouTube',instagram:'Instagram'}, box=$('socialList'), i=0;
     Object.keys(N).forEach(function(k){
       var url=SOCIAL[k], el=document.createElement(url?'a':'div'); el.className='sup'+(url?'':' empty'); el.style.setProperty('--i',i++);
       if(url){ el.href=url; el.target='_blank'; el.rel='noopener'; }
       el.innerHTML='<span class="menu-ico"><svg viewBox="0 0 24 24" aria-hidden="true">'+P[k]+'</svg></span><div style="min-width:0"><b>'+N[k]+'</b><span class="v">'+(url?'අපව අනුගමනය කරන්න':'ඉක්මනින් එක් කරනු ලැබේ')+'</span></div>';
       box.appendChild(el);
     });
+  })();
+  // ---- admin (/admin or #admin) ----
+  (function(){
+    // credentials are NOT stored in plain text: only a salted PBKDF2 hash is kept here
+    var A_USER_SALT='skl-admin-v1', A_ITER=150000, A_HASH='ae760cab33ec63514285bb2f9a1b25e299862db0f40599ff1ff016ad2a84a867';
+    var fails=0, lockUntil=0;
+    function hex(b){ return Array.prototype.map.call(new Uint8Array(b),function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }
+    function derive(u,p){
+      var enc=new TextEncoder();
+      return crypto.subtle.importKey('raw',enc.encode(u+'\n'+p),'PBKDF2',false,['deriveBits']).then(function(k){
+        return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(A_USER_SALT),iterations:A_ITER},k,256);
+      }).then(hex);
+    }
+    function authed(){ try{ return sessionStorage.getItem('skl_admin')==='1'; }catch(e){ return false; } }
+    function setAuth(v){ try{ if(v) sessionStorage.setItem('skl_admin','1'); else sessionStorage.removeItem('skl_admin'); }catch(e){} }
+    function esc(t){ var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+    function data(){ try{ return JSON.parse(localStorage.getItem('skl_regs')||'[]').slice().reverse(); }catch(e){ return []; } }
+    function fmt(t){ try{ return new Date(t).toLocaleString(); }catch(e){ return ''; } }
+    function draw(){
+      var q=$('admQ').value.trim().toLowerCase(), all=data();
+      var rows=all.filter(function(r){ return !q || (r.name+' '+r.cat+' '+r.ref).toLowerCase().indexOf(q)>-1; });
+      $('admCount').textContent=all.length+' registration'+(all.length===1?'':'s')+(q?' \u00b7 '+rows.length+' match':'');
+      $('admList').innerHTML=rows.length?rows.map(function(r){
+        return '<div style="padding:10px 12px;border:1px solid #5b8dff40;border-radius:10px;background:#050a1f66"><b>'+esc(r.name)+'</b> <span style="color:var(--text-dim)">\u00b7 '+esc(r.cat)+'</span><br><span style="font-family:Consolas,monospace;color:var(--gold-400)">'+esc(r.ref)+'</span> <span style="color:var(--text-dim);font-size:12.5px">'+esc(fmt(r.t))+'</span></div>';
+      }).join(''):'<p style="color:var(--text-dim)">No registrations found.</p>';
+    }
+    function csv(){
+      function c(v){ v=String(v==null?'':v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }
+      var out=['Reference,Name,Category,Time'].concat(data().map(function(r){ return [c(r.ref),c(r.name),c(r.cat),c(fmt(r.t))].join(','); })).join('\r\n');
+      var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+out],{type:'text/csv'})); a.download='registrations.csv'; document.body.appendChild(a); a.click(); a.remove();
+    }
+    function render(){ var ok=authed(); $('admLogin').hidden=ok; $('admDash').hidden=!ok; if(ok) draw(); }
+    function open(){ show('Admin'); render(); }
+    $('admForm').addEventListener('submit',function(e){
+      e.preventDefault();
+      var er=$('admErr'); er.classList.remove('show');
+      if(Date.now()<lockUntil){ er.textContent='Too many attempts. Try again shortly.'; er.classList.add('show'); return; }
+      if(!(window.crypto&&crypto.subtle)){ er.textContent='Secure context required (use https).'; er.classList.add('show'); return; }
+      var b=$('admGo'); b.disabled=true;
+      derive($('admUser').value.trim(),$('admPass').value).then(function(h){
+        b.disabled=false;
+        if(h===A_HASH){ fails=0; setAuth(true); $('admPass').value=''; render(); }
+        else{ fails++; if(fails>=5){ lockUntil=Date.now()+30000; fails=0; } er.textContent='Incorrect username or password'; er.classList.add('show'); }
+      }).catch(function(){ b.disabled=false; er.textContent='Sign-in failed'; er.classList.add('show'); });
+    });
+    $('admQ').addEventListener('input',draw);
+    $('admCsv').addEventListener('click',csv);
+    $('admOut').addEventListener('click',function(){ setAuth(false); $('admUser').value=''; render(); });
+    function isAdminUrl(){ return /\/admin\/?$/i.test(location.pathname) || /^#admin$/i.test(location.hash); }
+    window.addEventListener('hashchange',function(){ if(isAdminUrl()) open(); });
+    if(isAdminUrl()) open();
   })();
   // ---- gallery ----
   (function(){
