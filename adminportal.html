@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b16">
+  <title>Admin Portal | Sihinayata Kotiyak</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #eef1f7;
+      background: #070b16;
+      --surface: #0e1422;
+      --surface-raised: #121b2c;
+      --line: #ffffff19;
+      --muted: #a4aec0;
+      --gold: #e7c56e;
+      --gold-soft: #f3dfa1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      display: grid;
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: 28px 18px;
+      place-items: center;
+      background:
+        radial-gradient(ellipse at 50% 4%, #182440 0, transparent 46%),
+        linear-gradient(145deg, #090e1b, #060910 75%);
+    }
+
+    .portal {
+      width: min(100%, 470px);
+      padding: clamp(24px, 6vw, 42px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(155deg, #121b2b, var(--surface) 66%);
+      box-shadow: 0 28px 80px #0008, 0 0 0 1px #e7c56e0a;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 32px;
+    }
+
+    .brand img {
+      flex: none;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: contain;
+      box-shadow: 0 0 24px #d8b65324;
+    }
+
+    .brand-name {
+      display: block;
+      color: var(--gold-soft);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      line-height: 1.5;
+    }
+
+    .brand-sinhala {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 7vw, 32px);
+      font-weight: 650;
+      letter-spacing: -.025em;
+    }
+
+    .intro {
+      margin: 8px 0 25px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .notice {
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+      padding: 15px;
+      border: 1px solid #e7c56e55;
+      border-radius: 11px;
+      background: #e7c56e0b;
+    }
+
+    .notice svg {
+      width: 20px;
+      height: 20px;
+      color: var(--gold);
+    }
+
+    .notice strong {
+      display: block;
+      margin: 0 0 4px;
+      color: var(--gold-soft);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .notice p {
+      margin: 0;
+      color: #c1c9d6;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .notice p + p { margin-top: 7px; }
+
+    form { display: grid; gap: 15px; }
+
+    fieldset {
+      display: grid;
+      gap: 15px;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: #dce2ed;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 13px;
+      border: 1px solid #ffffff24;
+      border-radius: 8px;
+      outline: none;
+      color: #eef1f7;
+      background: #090e19;
+      font: inherit;
+      font-size: 14px;
+    }
+
+    input:disabled {
+      border-color: #ffffff14;
+      color: #9099a8;
+      background: #090d16;
+      opacity: 1;
+    }
+
+    .password-wrap { position: relative; }
+
+    .password-wrap input { padding-right: 48px; }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 7px;
+      display: grid;
+      width: 34px;
+      height: 34px;
+      transform: translateY(-50%);
+      place-items: center;
+      border: 0;
+      border-radius: 6px;
+      color: #9da8ba;
+      background: transparent;
+    }
+
+    .password-toggle svg { width: 18px; height: 18px; }
+
+    .sign-in {
+      min-height: 46px;
+      margin-top: 4px;
+      border: 1px solid #e7c56e55;
+      border-radius: 8px;
+      color: #302810;
+      background: linear-gradient(180deg, #e7d18f, #c8a951);
+      font: 700 13px/1.2 "Segoe UI", system-ui, sans-serif;
+      letter-spacing: .04em;
+      opacity: .58;
+      cursor: not-allowed;
+    }
+
+    .form-note {
+      margin: -4px 0 0;
+      color: #8994a6;
+      font-size: 11px;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .divider {
+      height: 1px;
+      margin: 25px 0 18px;
+      border: 0;
+      background: var(--line);
+    }
+
+    .return-link {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      color: #d8deea;
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .return-link:hover { color: var(--gold-soft); }
+
+    .return-link:focus-visible,
+    .password-toggle:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 380px) {
+      body { padding: 18px 12px; }
+      .portal { padding: 23px 19px; }
+      .brand { gap: 12px; margin-bottom: 26px; }
+      .brand img { width: 52px; height: 52px; }
+      .notice { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="portal">
+    <header class="brand">
+      <img src="Assets/sihinayata-kotiyak-logo.png" alt="Sihinayata Kotiyak logo" width="58" height="58">
+      <div>
+        <span class="brand-name">SIHINAYATA KOTIYAK</span>
+        <span class="brand-sinhala" lang="si">සිහිනයට කෝටියක්</span>
+      </div>
+    </header>
+
+    <p class="eyebrow">Restricted access</p>
+    <h1>Admin Portal</h1>
+    <p class="intro">Sign in with an authorized account to continue.</p>
+
+    <section class="notice" id="auth-blocker" role="status" aria-live="polite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3 4.5 6v5.3c0 4.7 3.2 7.8 7.5 9.7 4.3-1.9 7.5-5 7.5-9.7V6L12 3Z"/>
+        <path d="M12 8v4m0 3h.01"/>
+      </svg>
+      <div>
+        <strong>Secure sign-in is not configured</strong>
+        <p>This static site has no server-side authentication or secure session API. Admin access is unavailable until that infrastructure is established.</p>
+        <p>No Owner account can be verified or safely bootstrapped from this repository. No credentials are accepted or stored here.</p>
+      </div>
+    </section>
+
+    <form aria-describedby="auth-blocker">
+      <fieldset disabled>
+        <label for="admin-identity">
+          Username or email
+          <input id="admin-identity" name="identity" type="text" autocomplete="username" placeholder="Unavailable until authentication is configured">
+        </label>
+        <label for="admin-password">
+          Password
+          <span class="password-wrap">
+            <input id="admin-password" name="password" type="password" autocomplete="current-password" placeholder="Unavailable until authentication is configured">
+            <button class="password-toggle" type="button" aria-label="Show password" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            </button>
+          </span>
+        </label>
+        <button class="sign-in" type="submit">Sign in</button>
+      </fieldset>
+      <p class="form-note">Login controls remain disabled until sign-in can be verified server-side.</p>
+    </form>
+
+    <hr class="divider">
+    <a class="return-link" href="/">Return to the public website</a>
+  </main>
+</body>
+</html>

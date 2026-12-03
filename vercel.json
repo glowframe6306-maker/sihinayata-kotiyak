@@ -4,6 +4,10 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/adminportal",
+      "destination": "/adminportal.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
