@@ -2,6 +2,24 @@
 
 const auth = require('../../lib/admin-auth');
 
+const DIAGNOSTIC_STAGES = new Set([
+  'rate_limit',
+  'rate_limit_ip',
+  'rate_limit_owner',
+  'credential_check',
+  'revoke_existing_session',
+  'create_session'
+]);
+const DIAGNOSTIC_CATEGORIES = new Set([
+  'transport_timeout',
+  'transport_error',
+  'http_error',
+  'redis_command_error',
+  'invalid_response',
+  'invalid_count',
+  'unexpected_error'
+]);
+
 module.exports = async function login(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -50,7 +68,15 @@ module.exports = async function login(req, res) {
     res.setHeader('Set-Cookie', auth.serializeSessionCookie(req, token));
     return auth.sendJson(res, 200, { authenticated: true, role: 'OWNER' });
   } catch (error) {
-    console.error('Admin login failure stage: ' + failureStage);
+    const diagnosticStage = error && typeof error === 'object' &&
+      DIAGNOSTIC_STAGES.has(error.diagnosticStage)
+      ? error.diagnosticStage
+      : failureStage;
+    const diagnosticCategory = error && typeof error === 'object' &&
+      DIAGNOSTIC_CATEGORIES.has(error.diagnosticCategory)
+      ? error.diagnosticCategory
+      : 'unexpected_error';
+    console.error('Admin login failure stage: ' + diagnosticStage + '; category: ' + diagnosticCategory);
     return auth.sendJson(res, 503, { error: 'Sign-in is temporarily unavailable.' });
   }
 };

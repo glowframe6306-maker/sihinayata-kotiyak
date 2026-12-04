@@ -262,7 +262,7 @@ test('login failures log only the stage without exposing sensitive data', async 
       assert.equal(res.statusCode, 503);
       assert.deepEqual(responseBody(res), { error: 'Sign-in is temporarily unavailable.' });
       const stageLog = logs.splice(0);
-      assert.deepEqual(stageLog, [['Admin login failure stage: ' + scenario.stage]]);
+      assert.deepEqual(stageLog, [['Admin login failure stage: ' + scenario.stage + '; category: unexpected_error']]);
       const loggedData = JSON.stringify(stageLog);
       assert.equal(loggedData.includes(testUsername), false);
       assert.equal(loggedData.includes(testPassword), false);
@@ -273,6 +273,100 @@ test('login failures log only the stage without exposing sensitive data', async 
     auth.credentialsMatch = originalCredentialsMatch;
     auth.revokeSession = originalRevokeSession;
     auth.createOwnerSession = originalCreateOwnerSession;
+    console.error = originalConsoleError;
+  }
+});
+
+test('rate-limit EVAL failures log their operation and safe category', async function () {
+  const originalFetch = global.fetch;
+  const originalAbortController = global.AbortController;
+  const originalConsoleError = console.error;
+  const logs = [];
+  const scenarios = [
+    {
+      failAt: 1,
+      stage: 'rate_limit_ip',
+      category: 'redis_command_error',
+      response: { ok: true, json: async function () { return { error: testPassword }; } }
+    },
+    {
+      failAt: 2,
+      stage: 'rate_limit_owner',
+      category: 'redis_command_error',
+      response: { ok: true, json: async function () { return { error: testPassword }; } }
+    },
+    {
+      failAt: 1,
+      stage: 'rate_limit_ip',
+      category: 'transport_error',
+      throwError: true
+    },
+    {
+      failAt: 1,
+      stage: 'rate_limit_ip',
+      category: 'http_error',
+      response: { ok: false }
+    },
+    {
+      failAt: 1,
+      stage: 'rate_limit_ip',
+      category: 'invalid_response',
+      response: { ok: true, json: async function () { throw new Error(testPassword); } }
+    },
+    {
+      failAt: 1,
+      stage: 'rate_limit_ip',
+      category: 'invalid_count',
+      response: { ok: true, json: async function () { return { result: 'invalid' }; } }
+    },
+    {
+      failAt: 1,
+      stage: 'rate_limit_ip',
+      category: 'transport_timeout',
+      throwError: true,
+      aborted: true
+    }
+  ];
+
+  console.error = function () {
+    logs.push(Array.from(arguments));
+  };
+
+  try {
+    for (const scenario of scenarios) {
+      let evalCalls = 0;
+      global.AbortController = scenario.aborted
+        ? class { constructor() { this.signal = { aborted: true }; } abort() {} }
+        : originalAbortController;
+      global.fetch = async function (url, options) {
+        const command = JSON.parse(options.body);
+        if (command[0] !== 'EVAL') return originalFetch(url, options);
+        evalCalls += 1;
+        if (evalCalls < scenario.failAt) return originalFetch(url, options);
+        if (scenario.throwError) throw new Error(testRedisToken);
+        return scenario.response;
+      };
+
+      const res = makeResponse();
+      await login(makeRequest('POST', '/api/admin/login', {
+        username: testUsername,
+        password: testPassword
+      }), res);
+
+      assert.equal(res.statusCode, 503);
+      assert.equal(evalCalls, scenario.failAt);
+      const stageLog = logs.splice(0);
+      assert.deepEqual(stageLog, [[
+        'Admin login failure stage: ' + scenario.stage + '; category: ' + scenario.category
+      ]]);
+      const loggedData = JSON.stringify(stageLog);
+      assert.equal(loggedData.includes(testUsername), false);
+      assert.equal(loggedData.includes(testPassword), false);
+      assert.equal(loggedData.includes(testRedisToken), false);
+    }
+  } finally {
+    global.fetch = originalFetch;
+    global.AbortController = originalAbortController;
     console.error = originalConsoleError;
   }
 });
