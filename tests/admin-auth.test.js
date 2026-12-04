@@ -131,58 +131,49 @@ test('Owner login creates a protected, revocable session', async function () {
   const dashboardResponse = makeResponse();
   await dashboard(makeRequest('GET', '/api/admin/dashboard', undefined, { cookie: cookie }), dashboardResponse);
   assert.equal(dashboardResponse.statusCode, 200);
-  const dashboardSections = ['overview', 'users', 'quizzes', 'applications', 'reports', 'settings'];
-  dashboardSections.forEach(function (section) {
-    assert.match(dashboardResponse.body, new RegExp('href="#' + section + '"'));
-    assert.match(dashboardResponse.body, new RegExp('id="' + section + '"'));
-  });
-  const overviewStart = dashboardResponse.body.indexOf('<section class="dashboard-section" id="overview"');
-  const usersStart = dashboardResponse.body.indexOf(
-    '<hr class="section-divider">\n        <section class="dashboard-section" id="users"',
-    overviewStart
+  const expectedPages = [
+    ['dashboard', 'DASHBOARD'],
+    ['users-management', 'USERS MANAGEMENT'],
+    ['quiz-management', 'QUIZ MANAGEMENT'],
+    ['registration', 'REGISTRATION'],
+    ['approvals', 'APPROVALS'],
+    ['notifications', 'NOTIFICATIONS'],
+    ['reports-and-analytics', 'REPORTS AND ANALYTICS'],
+    ['system-health', 'SYSTEM HEALTH'],
+    ['system-settings', 'SYSTEM SETTINGS'],
+    ['application-new-registration', 'APPLICATION FOR NEW REGISTRATION'],
+    ['application-contact-executive-board', 'APPLICATION FOR CONTACT EXECUTIVE BOARD'],
+    ['ticket-numbers', 'TICKET NUMBERS'],
+    ['social-media', 'SOCIAL MEDIA'],
+    ['about', 'ABOUT'],
+    ['gallery', 'GALLERY'],
+    ['new-admin-co-owner', 'NEW ADMIN / CO-OWNER']
+  ];
+  const navMatch = dashboardResponse.body.match(
+    /<nav class="section-nav" id="section-nav"[\s\S]*?<\/nav>/
   );
-  assert.notEqual(overviewStart, -1);
-  assert.notEqual(usersStart, -1);
-  const overviewHtml = dashboardResponse.body.slice(overviewStart, usersStart);
-  assert.equal((overviewHtml.match(/<section class="overview-block"/g) || []).length, 8);
-  assert.equal((overviewHtml.match(/<article class="overview-stat-card">/g) || []).length, 4);
-  [
-    'Total Users',
-    'Active Users',
-    'Total Quizzes',
-    'Total Participants',
-    'Daily Registrations',
-    'Weekly Registrations',
-    'Monthly Registrations',
-    'Upcoming Quizzes',
-    'Ongoing Quizzes',
-    'Completed Quizzes',
-    'Users by Grade',
-    'Users by School',
-    'Top 10 Participants',
-    'Champions',
-    'Latest Registrations',
-    'Recent Quiz Activities',
-    'Important Notifications',
-    'Pending Items',
-    'Website',
-    'API',
-    'Database'
-  ].forEach(function (label) {
-    assert.ok(overviewHtml.includes(label), 'Overview should include ' + label);
+  assert.ok(navMatch);
+  const navOptions = Array.from(navMatch[0].matchAll(
+    /<a class="nav-link" data-section-link href="#([^"]+)">([\s\S]*?)<\/a>/g
+  )).map(function (match) {
+    return [match[1], match[2].replace(/<[^>]*>/g, '').trim()];
   });
-  assert.match(overviewHtml, /id="overview-date-from" type="date" disabled/);
-  assert.match(overviewHtml, /id="overview-date-to" type="date" disabled/);
-  assert.match(overviewHtml, /id="overview-auto-refresh" type="checkbox" disabled/);
-  assert.match(overviewHtml, /id="overview-export" type="button"/);
-  assert.match(overviewHtml, /class="overview-health-status">Not verified/);
-  assert.match(overviewHtml, /class="overview-health-status">Not connected/);
-  assert.doesNotMatch(overviewHtml, /Pending applications|>Operational</);
-  assert.match(dashboardResponse.body, /Dashboard data is not connected/);
+  assert.deepEqual(navOptions, expectedPages);
+
+  const mainMatch = dashboardResponse.body.match(/<main class="main" id="main">([\s\S]*?)<\/main>/);
+  assert.ok(mainMatch);
+  const pageSections = Array.from(mainMatch[1].matchAll(
+    /<section class="dashboard-page" data-dashboard-page id="([^"]+)" aria-labelledby="[^"]+"(?: hidden)?>\s*<h1 id="[^"]+">([^<]+)<\/h1>\s*<\/section>/g
+  )).map(function (match) {
+    return [match[1], match[2]];
+  });
+  assert.deepEqual(pageSections, expectedPages);
+  assert.equal((mainMatch[1].match(/<h1\b/g) || []).length, 16);
+  assert.doesNotMatch(mainMatch[1], /<article|<table|<canvas|overview-export|overview-stat-card/);
   assert.doesNotMatch(dashboardResponse.body, /Administrative tools can be added here/);
   assert.doesNotMatch(dashboardResponse.body, /ADMIN_PASSWORD|UPSTASH_REDIS_REST_TOKEN/);
   assert.match(dashboardResponse.body, /id="logout"/);
-  assert.match(dashboardResponse.body, /href="\/">Public website/);
+  assert.match(dashboardResponse.body, /href="\/" aria-label="Sihinayata Kotiyak public website"/);
   assert.match(dashboardResponse.headers['content-security-policy'], /frame-ancestors 'none'/);
 
   const logoutResponse = makeResponse();
