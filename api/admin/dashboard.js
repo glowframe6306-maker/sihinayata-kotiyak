@@ -248,6 +248,172 @@ const dashboardHtml = `<!doctype html>
       overflow-wrap: anywhere;
       text-wrap: balance;
     }
+    .dashboard-overview {
+      display: block;
+      min-height: 0;
+    }
+    .dashboard-overview h1 {
+      margin: 0 0 29px;
+      padding: 0;
+      border: 0;
+      color: #f5f1e7;
+      font-size: clamp(36px, 5vw, 58px);
+      letter-spacing: .025em;
+      line-height: 1.08;
+    }
+    .dash-block { min-width: 0; margin-top: 30px; }
+    .dash-block:first-of-type { margin-top: 0; }
+    .dash-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 13px;
+    }
+    .dash-heading h2 { margin: 0; color: #edf0f6; font-size: 17px; letter-spacing: -.02em; }
+    .dash-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .dash-state {
+      flex: none;
+      padding: 5px 8px;
+      border: 1px solid #ffffff20;
+      border-radius: 999px;
+      color: #c1cad8;
+      background: #ffffff08;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+    .dash-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .dash-card {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: linear-gradient(145deg, #141e30ed, #0d1421f5);
+      box-shadow: 0 14px 32px #0000001c;
+    }
+    .dash-stat {
+      position: relative;
+      min-height: 142px;
+      overflow: hidden;
+      padding: 17px;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .dash-stat:hover { transform: translateY(-2px); border-color: #e7c56e45; box-shadow: 0 17px 36px #0000002a; }
+    .dash-stat::after {
+      position: absolute;
+      right: -25px;
+      bottom: -40px;
+      width: 112px;
+      height: 112px;
+      border: 1px solid #ffffff0a;
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+    .dash-stat-top { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 10px; }
+    .dash-stat-label { min-width: 0; color: #c2cbd8; font-size: 10px; font-weight: 750; letter-spacing: .075em; line-height: 1.45; }
+    .dash-icon {
+      display: grid;
+      width: 37px;
+      height: 37px;
+      flex: none;
+      place-items: center;
+      border: 1px solid #e7c56e38;
+      border-radius: 11px;
+      color: var(--gold-soft);
+      background: #e7c56e0f;
+    }
+    .dash-icon svg { width: 18px; height: 18px; }
+    .dash-stat-value { display: block; margin-top: 17px; color: #f3dfa1; font-size: 20px; font-weight: 750; letter-spacing: -.02em; }
+    .dash-stat-note { display: block; margin-top: 5px; color: #8d99ad; font-size: 10px; line-height: 1.5; }
+    .dash-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .dash-panel { padding: 17px; }
+    .dash-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .dash-panel-head h3 { margin: 0; color: #e9edf4; font-size: 12px; }
+    .dash-panel-head p { margin: 5px 0 0; color: #93a0b4; font-size: 10px; line-height: 1.55; }
+    .dash-periods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 15px; }
+    .dash-period {
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid #ffffff15;
+      border-radius: 9px;
+      background: #080e1975;
+    }
+    .dash-period span, .dash-period strong { display: block; }
+    .dash-period span { color: #a4afbf; font-size: 9px; line-height: 1.4; }
+    .dash-period strong { margin-top: 7px; color: #d7deea; font-size: 11px; }
+    .dash-chart-empty {
+      display: grid;
+      min-height: 172px;
+      margin-top: 12px;
+      padding: 16px;
+      place-items: center;
+      border: 1px dashed #ffffff22;
+      border-radius: 10px;
+      background-color: #080d1766;
+      background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+      background-size: 100% 42px, 72px 100%;
+      text-align: center;
+    }
+    .dash-chart-empty span { max-width: 330px; padding: 9px 13px; border: 1px solid #ffffff16; border-radius: 8px; color: #aab5c5; background: #0b111fe8; font-size: 10px; line-height: 1.55; }
+    .dash-status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .dash-status-card { min-height: 127px; padding: 15px; }
+    .dash-status-top { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+    .dash-status-top h3 { margin: 0; color: #e8edf5; font-size: 11px; line-height: 1.45; }
+    .dash-status-icon { display: grid; width: 29px; height: 29px; flex: none; place-items: center; border: 1px solid #ffffff1b; border-radius: 9px; color: #c0c9d8; background: #ffffff08; }
+    .dash-status-icon svg { width: 15px; height: 15px; }
+    .dash-status-value { display: block; margin-top: 14px; color: #d9e0eb; font-size: 14px; font-weight: 700; }
+    .dash-status-note { display: block; margin-top: 5px; color: #8996aa; font-size: 9px; line-height: 1.5; }
+    .dash-empty {
+      display: grid;
+      min-height: 148px;
+      margin-top: 13px;
+      padding: 18px;
+      place-content: center;
+      border: 1px dashed #ffffff20;
+      border-radius: 10px;
+      color: #aab5c5;
+      background: #080d1766;
+      text-align: center;
+    }
+    .dash-empty-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 10px;
+      place-items: center;
+      border: 1px solid #ffffff19;
+      border-radius: 10px;
+      color: var(--gold-soft);
+      background: #e7c56e0d;
+    }
+    .dash-empty-mark svg { width: 17px; height: 17px; }
+    .dash-empty strong { color: #e1e6ef; font-size: 11px; }
+    .dash-empty span { display: block; max-width: 390px; margin: 5px auto 0; font-size: 10px; line-height: 1.55; }
+    @media (max-width: 1100px) {
+      .dash-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .dashboard-overview { min-height: 0; }
+      .dashboard-overview h1 { margin-bottom: 25px; font-size: clamp(34px, 7vw, 48px); }
+      .dash-block { margin-top: 26px; }
+      .dash-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .dash-stat { min-height: 132px; padding: 14px; }
+      .dash-two-col { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .dash-status-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .dash-status-card { min-height: 105px; }
+    }
+    @media (max-width: 420px) {
+      .dash-heading { align-items: flex-start; }
+      .dash-heading h2 { font-size: 15px; }
+      .dash-heading p { max-width: 245px; }
+      .dash-stat-grid { gap: 8px; }
+      .dash-stat { min-height: 128px; padding: 12px; }
+      .dash-stat-label { font-size: 9px; }
+      .dash-icon { width: 32px; height: 32px; }
+      .dash-stat-value { font-size: 17px; }
+      .dash-periods { grid-template-columns: minmax(0, 1fr); }
+    }
     @media (max-width: 900px) {
       .dashboard { grid-template-columns: 248px minmax(0, 1fr); }
       .sidebar { padding-right: 11px; padding-left: 11px; }
@@ -359,8 +525,109 @@ const dashboardHtml = `<!doctype html>
     </aside>
     <main class="main" id="main">
       <div class="main-inner" aria-label="Dashboard pages">
-        <section class="dashboard-page" data-dashboard-page id="dashboard" aria-labelledby="page-dashboard">
+        <section class="dashboard-page dashboard-overview" data-dashboard-page id="dashboard" aria-labelledby="page-dashboard">
           <h1 id="page-dashboard">DASHBOARD</h1>
+          <section class="dash-block" aria-labelledby="dashboard-statistics-title">
+            <div class="dash-heading">
+              <div><h2 id="dashboard-statistics-title">Key Statistics</h2><p>Verified totals from the platform’s server-side records.</p></div>
+              <span class="dash-state">Sources unavailable</span>
+            </div>
+            <div class="dash-stat-grid">
+              <article class="dash-card dash-stat">
+                <div class="dash-stat-top"><span class="dash-stat-label">TOTAL ADMIN</span><span class="dash-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.5A3.5 3.5 0 0 1 7 15h4a3.5 3.5 0 0 1 3.5 3.5V20M17 8h4M19 6v4"/></svg></span></div>
+                <strong class="dash-stat-value">Unavailable</strong><span class="dash-stat-note">No server-side administrator directory</span>
+              </article>
+              <article class="dash-card dash-stat">
+                <div class="dash-stat-top"><span class="dash-stat-label">TOTAL CO-OWNERS</span><span class="dash-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20v-1.5A3.5 3.5 0 0 1 6 15h4a3.5 3.5 0 0 1 3.5 3.5V20M14 15.5h2.5a3 3 0 0 1 3 3V20"/></svg></span></div>
+                <strong class="dash-stat-value">Unavailable</strong><span class="dash-stat-note">No co-owner account source</span>
+              </article>
+              <article class="dash-card dash-stat">
+                <div class="dash-stat-top"><span class="dash-stat-label">TOTAL QUIZZES</span><span class="dash-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 4.5v17M9 7h7M9 11h7M9 15h4"/></svg></span></div>
+                <strong class="dash-stat-value">Unavailable</strong><span class="dash-stat-note">No server-side quiz records</span>
+              </article>
+              <article class="dash-card dash-stat">
+                <div class="dash-stat-top"><span class="dash-stat-label">TOTAL REGISTRATIONS</span><span class="dash-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20z"/><path d="M14 3.5V8h4M12 11v7M8.5 14.5h7"/></svg></span></div>
+                <strong class="dash-stat-value">Unavailable</strong><span class="dash-stat-note">Registrations are not stored server-side</span>
+              </article>
+              <article class="dash-card dash-stat">
+                <div class="dash-stat-top"><span class="dash-stat-label">TOTAL REQUESTS</span><span class="dash-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5M8 13h8M8 17h6"/></svg></span></div>
+                <strong class="dash-stat-value">Unavailable</strong><span class="dash-stat-note">No request records or API</span>
+              </article>
+              <article class="dash-card dash-stat">
+                <div class="dash-stat-top"><span class="dash-stat-label">TOTAL APPROVALS</span><span class="dash-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 9"/></svg></span></div>
+                <strong class="dash-stat-value">Unavailable</strong><span class="dash-stat-note">No approval workflow or records</span>
+              </article>
+            </div>
+          </section>
+
+          <section class="dash-block" aria-labelledby="dashboard-registration-title">
+            <div class="dash-heading">
+              <div><h2 id="dashboard-registration-title">Registration Analytics</h2><p>Registration activity over daily, weekly, and monthly periods.</p></div>
+              <span class="dash-state">Not connected</span>
+            </div>
+            <article class="dash-card dash-panel">
+              <div class="dash-panel-head"><div><h3>Registration trends</h3><p>Trend counts and time-series data require a verified registration feed.</p></div></div>
+              <div class="dash-periods">
+                <div class="dash-period"><span>Daily Registrations</span><strong>Unavailable</strong></div>
+                <div class="dash-period"><span>Weekly Registrations</span><strong>Unavailable</strong></div>
+                <div class="dash-period"><span>Monthly Registrations</span><strong>Unavailable</strong></div>
+              </div>
+              <div class="dash-chart-empty" role="status"><span>Registration analytics are unavailable because registration records are stored in individual browsers, not a shared server-side source.</span></div>
+            </article>
+          </section>
+
+          <section class="dash-block" aria-labelledby="dashboard-quiz-title">
+            <div class="dash-heading">
+              <div><h2 id="dashboard-quiz-title">Quiz Analytics</h2><p>Quiz totals by verified schedule and completion status.</p></div>
+              <span class="dash-state">Not connected</span>
+            </div>
+            <div class="dash-status-grid">
+              <article class="dash-card dash-status-card">
+                <div class="dash-status-top"><h3>Upcoming Quizzes</h3><span class="dash-status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h3"/></svg></span></div>
+                <strong class="dash-status-value">Unavailable</strong><span class="dash-status-note">No server-side quiz schedule</span>
+              </article>
+              <article class="dash-card dash-status-card">
+                <div class="dash-status-top"><h3>Ongoing Quizzes</h3><span class="dash-status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
+                <strong class="dash-status-value">Unavailable</strong><span class="dash-status-note">No verified quiz status records</span>
+              </article>
+              <article class="dash-card dash-status-card">
+                <div class="dash-status-top"><h3>Completed Quizzes</h3><span class="dash-status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8M9 3h6v4H9z"/><path d="M6 5H4v16h16V5h-2M8 13l2.5 2.5L16 10"/></svg></span></div>
+                <strong class="dash-status-value">Unavailable</strong><span class="dash-status-note">No server-side quiz results</span>
+              </article>
+            </div>
+          </section>
+
+          <section class="dash-block" aria-labelledby="dashboard-activities-title">
+            <div class="dash-heading">
+              <div><h2 id="dashboard-activities-title">Recent Activities</h2><p>Latest registrations and recent quiz activity.</p></div>
+            </div>
+            <div class="dash-two-col">
+              <article class="dash-card dash-panel">
+                <div class="dash-panel-head"><div><h3>Latest Registrations</h3><p>Most recent registration activity</p></div><span class="dash-state">Unavailable</span></div>
+                <div class="dash-empty" role="status"><span class="dash-empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20z"/><path d="M14 3.5V8h4"/></svg></span><strong>No shared registration activity</strong><span>No server-side records with trusted timestamps are available to display.</span></div>
+              </article>
+              <article class="dash-card dash-panel">
+                <div class="dash-panel-head"><div><h3>Recent Quiz Activities</h3><p>Latest quiz participation and results</p></div><span class="dash-state">Unavailable</span></div>
+                <div class="dash-empty" role="status"><span class="dash-empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 4.5v17M9 8h7"/></svg></span><strong>No quiz activity source</strong><span>Quiz participation and activity timestamps are not stored server-side.</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="dash-block" aria-labelledby="dashboard-alerts-title">
+            <div class="dash-heading">
+              <div><h2 id="dashboard-alerts-title">Notifications &amp; Alerts</h2><p>Important notifications and items awaiting review.</p></div>
+            </div>
+            <div class="dash-two-col">
+              <article class="dash-card dash-panel">
+                <div class="dash-panel-head"><div><h3>Important Notifications</h3><p>System and account notifications</p></div><span class="dash-state">Unavailable</span></div>
+                <div class="dash-empty" role="status"><span class="dash-empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><strong>No notification source</strong><span>The application has no server-side notification feed.</span></div>
+              </article>
+              <article class="dash-card dash-panel">
+                <div class="dash-panel-head"><div><h3>Pending Items</h3><p>Requests and records awaiting approval</p></div><span class="dash-state">Unavailable</span></div>
+                <div class="dash-empty" role="status"><span class="dash-empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><strong>No pending-item source</strong><span>No server-side request or approval queue exists.</span></div>
+              </article>
+            </div>
+          </section>
         </section>
         <section class="dashboard-page" data-dashboard-page id="users-management" aria-labelledby="page-users-management" hidden>
           <h1 id="page-users-management">USERS MANAGEMENT</h1>

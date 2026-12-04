@@ -162,14 +162,60 @@ test('Owner login creates a protected, revocable session', async function () {
 
   const mainMatch = dashboardResponse.body.match(/<main class="main" id="main">([\s\S]*?)<\/main>/);
   assert.ok(mainMatch);
-  const pageSections = Array.from(mainMatch[1].matchAll(
-    /<section class="dashboard-page" data-dashboard-page id="([^"]+)" aria-labelledby="[^"]+"(?: hidden)?>\s*<h1 id="[^"]+">([^<]+)<\/h1>\s*<\/section>/g
-  )).map(function (match) {
-    return [match[1], match[2]];
-  });
-  assert.deepEqual(pageSections, expectedPages);
   assert.equal((mainMatch[1].match(/<h1\b/g) || []).length, 16);
-  assert.doesNotMatch(mainMatch[1], /<article|<table|<canvas|overview-export|overview-stat-card/);
+  expectedPages.forEach(function (page, index) {
+    const openingTag = index === 0
+      ? '<section class="dashboard-page dashboard-overview" data-dashboard-page id="dashboard"'
+      : '<section class="dashboard-page" data-dashboard-page id="' + page[0] + '"';
+    assert.ok(mainMatch[1].includes(openingTag), 'Page should exist: ' + page[1]);
+    assert.ok(mainMatch[1].includes('<h1 id="page-' + page[0] + '">' + page[1] + '</h1>'));
+    if (index > 0) {
+      assert.match(mainMatch[1], new RegExp(
+        '<section class="dashboard-page" data-dashboard-page id="' + page[0] +
+        '" aria-labelledby="page-' + page[0] + '" hidden>\\s*<h1 id="page-' +
+        page[0] + '">' + page[1] + '<\\/h1>\\s*<\\/section>'
+      ));
+    }
+  });
+  const dashboardStart = mainMatch[1].indexOf(
+    '<section class="dashboard-page dashboard-overview" data-dashboard-page id="dashboard"'
+  );
+  const nextPageStart = mainMatch[1].indexOf(
+    '<section class="dashboard-page" data-dashboard-page id="users-management"',
+    dashboardStart
+  );
+  assert.notEqual(dashboardStart, -1);
+  assert.notEqual(nextPageStart, -1);
+  const dashboardHtml = mainMatch[1].slice(dashboardStart, nextPageStart);
+  [
+    'TOTAL ADMIN',
+    'TOTAL CO-OWNERS',
+    'TOTAL QUIZZES',
+    'TOTAL REGISTRATIONS',
+    'TOTAL REQUESTS',
+    'TOTAL APPROVALS',
+    'Registration Analytics',
+    'Daily Registrations',
+    'Weekly Registrations',
+    'Monthly Registrations',
+    'Quiz Analytics',
+    'Upcoming Quizzes',
+    'Ongoing Quizzes',
+    'Completed Quizzes',
+    'Recent Activities',
+    'Latest Registrations',
+    'Recent Quiz Activities',
+    'Notifications &amp; Alerts',
+    'Important Notifications',
+    'Pending Items'
+  ].forEach(function (label) {
+    assert.ok(dashboardHtml.includes(label), 'Dashboard should include ' + label);
+  });
+  assert.equal((dashboardHtml.match(/<article class="dash-card dash-stat">/g) || []).length, 6);
+  assert.equal((dashboardHtml.match(/class="dash-stat-value">Unavailable/g) || []).length, 6);
+  assert.doesNotMatch(dashboardHtml, />(?:0|[1-9]\d*)<\/strong>|data-\w+="(?:\d+|[A-Z0-9-]+)"/);
+  const otherPagesHtml = mainMatch[1].slice(nextPageStart);
+  assert.doesNotMatch(otherPagesHtml, /<article|<table|<canvas|dash-stat|Registration Analytics|Quiz Analytics/);
   assert.doesNotMatch(dashboardResponse.body, /Administrative tools can be added here/);
   assert.doesNotMatch(dashboardResponse.body, /ADMIN_PASSWORD|UPSTASH_REDIS_REST_TOKEN/);
   assert.match(dashboardResponse.body, /id="logout"/);
