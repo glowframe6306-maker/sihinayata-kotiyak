@@ -136,6 +136,48 @@ test('Owner login creates a protected, revocable session', async function () {
     assert.match(dashboardResponse.body, new RegExp('href="#' + section + '"'));
     assert.match(dashboardResponse.body, new RegExp('id="' + section + '"'));
   });
+  const overviewStart = dashboardResponse.body.indexOf('<section class="dashboard-section" id="overview"');
+  const usersStart = dashboardResponse.body.indexOf(
+    '<hr class="section-divider">\n        <section class="dashboard-section" id="users"',
+    overviewStart
+  );
+  assert.notEqual(overviewStart, -1);
+  assert.notEqual(usersStart, -1);
+  const overviewHtml = dashboardResponse.body.slice(overviewStart, usersStart);
+  assert.equal((overviewHtml.match(/<section class="overview-block"/g) || []).length, 8);
+  assert.equal((overviewHtml.match(/<article class="overview-stat-card">/g) || []).length, 4);
+  [
+    'Total Users',
+    'Active Users',
+    'Total Quizzes',
+    'Total Participants',
+    'Daily Registrations',
+    'Weekly Registrations',
+    'Monthly Registrations',
+    'Upcoming Quizzes',
+    'Ongoing Quizzes',
+    'Completed Quizzes',
+    'Users by Grade',
+    'Users by School',
+    'Top 10 Participants',
+    'Champions',
+    'Latest Registrations',
+    'Recent Quiz Activities',
+    'Important Notifications',
+    'Pending Items',
+    'Website',
+    'API',
+    'Database'
+  ].forEach(function (label) {
+    assert.ok(overviewHtml.includes(label), 'Overview should include ' + label);
+  });
+  assert.match(overviewHtml, /id="overview-date-from" type="date" disabled/);
+  assert.match(overviewHtml, /id="overview-date-to" type="date" disabled/);
+  assert.match(overviewHtml, /id="overview-auto-refresh" type="checkbox" disabled/);
+  assert.match(overviewHtml, /id="overview-export" type="button"/);
+  assert.match(overviewHtml, /class="overview-health-status">Not verified/);
+  assert.match(overviewHtml, /class="overview-health-status">Not connected/);
+  assert.doesNotMatch(overviewHtml, /Pending applications|>Operational</);
   assert.match(dashboardResponse.body, /Dashboard data is not connected/);
   assert.doesNotMatch(dashboardResponse.body, /Administrative tools can be added here/);
   assert.doesNotMatch(dashboardResponse.body, /ADMIN_PASSWORD|UPSTASH_REDIS_REST_TOKEN/);
