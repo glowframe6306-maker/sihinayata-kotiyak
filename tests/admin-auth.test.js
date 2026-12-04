@@ -131,7 +131,16 @@ test('Owner login creates a protected, revocable session', async function () {
   const dashboardResponse = makeResponse();
   await dashboard(makeRequest('GET', '/api/admin/dashboard', undefined, { cookie: cookie }), dashboardResponse);
   assert.equal(dashboardResponse.statusCode, 200);
-  assert.match(dashboardResponse.body, /Owner Dashboard/);
+  const dashboardSections = ['overview', 'users', 'quizzes', 'applications', 'reports', 'settings'];
+  dashboardSections.forEach(function (section) {
+    assert.match(dashboardResponse.body, new RegExp('href="#' + section + '"'));
+    assert.match(dashboardResponse.body, new RegExp('id="' + section + '"'));
+  });
+  assert.match(dashboardResponse.body, /Dashboard data is not connected/);
+  assert.doesNotMatch(dashboardResponse.body, /Administrative tools can be added here/);
+  assert.doesNotMatch(dashboardResponse.body, /ADMIN_PASSWORD|UPSTASH_REDIS_REST_TOKEN/);
+  assert.match(dashboardResponse.body, /id="logout"/);
+  assert.match(dashboardResponse.body, /href="\/">Public website/);
   assert.match(dashboardResponse.headers['content-security-policy'], /frame-ancestors 'none'/);
 
   const logoutResponse = makeResponse();
@@ -415,4 +424,23 @@ test('dashboard redirects when no valid Owner session is present', async functio
   assert.equal(res.statusCode, 302);
   assert.equal(res.headers.location, '/adminportal');
   assert.match(res.headers['set-cookie'], /Max-Age=0/);
+});
+
+test('dashboard rejects non-Owner sessions with dashboard permission', async function () {
+  const token = crypto.randomBytes(32).toString('hex');
+  const tokenHash = crypto.createHash('sha256').update(token, 'utf8').digest('hex');
+  redis.set('sik:admin:session:' + tokenHash, JSON.stringify({
+    role: 'ADMIN',
+    permissions: ['admin:dashboard']
+  }));
+  const res = makeResponse();
+
+  await dashboard(makeRequest('GET', '/api/admin/dashboard', undefined, {
+    cookie: 'sik_admin_session=' + token
+  }), res);
+
+  assert.equal(res.statusCode, 302);
+  assert.equal(res.headers.location, '/adminportal');
+  assert.match(res.headers['set-cookie'], /Max-Age=0/);
+  assert.doesNotMatch(res.body, /Owner Dashboard/);
 });
