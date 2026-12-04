@@ -30,22 +30,27 @@ module.exports = async function login(req, res) {
     return auth.sendJson(res, 503, { error: 'Sign-in is temporarily unavailable.' });
   }
 
+  let failureStage = 'rate_limit';
   try {
     if (!await auth.isLoginRateAllowed(config, req)) {
       res.setHeader('Retry-After', '900');
       return auth.sendJson(res, 429, { error: 'Too many sign-in attempts. Try again later.' });
     }
 
+    failureStage = 'credential_check';
     if (!auth.credentialsMatch(config, credentials.username, credentials.password)) {
       return auth.sendJson(res, 401, { error: 'The username or password is incorrect.' });
     }
 
+    failureStage = 'revoke_existing_session';
     await auth.revokeSession(config, req);
+
+    failureStage = 'create_session';
     const token = await auth.createOwnerSession(config);
     res.setHeader('Set-Cookie', auth.serializeSessionCookie(req, token));
     return auth.sendJson(res, 200, { authenticated: true, role: 'OWNER' });
   } catch (error) {
-    console.error('Admin login service unavailable.');
+    console.error('Admin login failure stage: ' + failureStage);
     return auth.sendJson(res, 503, { error: 'Sign-in is temporarily unavailable.' });
   }
 };

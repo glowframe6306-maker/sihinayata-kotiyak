@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const test = require('node:test');
+const auth = require('../lib/admin-auth');
 const login = require('../api/admin/login');
 const session = require('../api/admin/session');
 const logout = require('../api/admin/logout');
@@ -199,6 +200,81 @@ test('shared rate limiting rejects repeated failures', async function () {
   }), limited);
   assert.equal(limited.statusCode, 429);
   assert.equal(limited.headers['retry-after'], '900');
+});
+
+test('login failures log only the stage without exposing sensitive data', async function () {
+  const originalIsLoginRateAllowed = auth.isLoginRateAllowed;
+  const originalCredentialsMatch = auth.credentialsMatch;
+  const originalRevokeSession = auth.revokeSession;
+  const originalCreateOwnerSession = auth.createOwnerSession;
+  const originalConsoleError = console.error;
+  const logs = [];
+
+  console.error = function () {
+    logs.push(Array.from(arguments));
+  };
+
+  try {
+    const scenarios = [
+      {
+        stage: 'rate_limit',
+        fail: async function () {
+          auth.isLoginRateAllowed = async function () { throw new Error(testPassword); };
+        }
+      },
+      {
+        stage: 'credential_check',
+        fail: async function () {
+          auth.isLoginRateAllowed = async function () { return true; };
+          auth.credentialsMatch = function () { throw new Error(testPassword); };
+        }
+      },
+      {
+        stage: 'revoke_existing_session',
+        fail: async function () {
+          auth.isLoginRateAllowed = async function () { return true; };
+          auth.revokeSession = async function () { throw new Error(testRedisToken); };
+        }
+      },
+      {
+        stage: 'create_session',
+        fail: async function () {
+          auth.isLoginRateAllowed = async function () { return true; };
+          auth.revokeSession = async function () {};
+          auth.createOwnerSession = async function () { throw new Error(testUsername); };
+        }
+      }
+    ];
+
+    for (const scenario of scenarios) {
+      auth.isLoginRateAllowed = originalIsLoginRateAllowed;
+      auth.credentialsMatch = originalCredentialsMatch;
+      auth.revokeSession = originalRevokeSession;
+      auth.createOwnerSession = originalCreateOwnerSession;
+      await scenario.fail();
+
+      const res = makeResponse();
+      await login(makeRequest('POST', '/api/admin/login', {
+        username: testUsername,
+        password: testPassword
+      }, { cookie: 'sik_admin_session=' + testRedisToken }), res);
+
+      assert.equal(res.statusCode, 503);
+      assert.deepEqual(responseBody(res), { error: 'Sign-in is temporarily unavailable.' });
+      const stageLog = logs.splice(0);
+      assert.deepEqual(stageLog, [['Admin login failure stage: ' + scenario.stage]]);
+      const loggedData = JSON.stringify(stageLog);
+      assert.equal(loggedData.includes(testUsername), false);
+      assert.equal(loggedData.includes(testPassword), false);
+      assert.equal(loggedData.includes(testRedisToken), false);
+    }
+  } finally {
+    auth.isLoginRateAllowed = originalIsLoginRateAllowed;
+    auth.credentialsMatch = originalCredentialsMatch;
+    auth.revokeSession = originalRevokeSession;
+    auth.createOwnerSession = originalCreateOwnerSession;
+    console.error = originalConsoleError;
+  }
 });
 
 test('missing server configuration fails closed without contacting storage', async function () {
