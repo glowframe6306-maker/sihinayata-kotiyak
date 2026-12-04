@@ -334,7 +334,8 @@ const dashboardHtml = `<!doctype html>
     .footer-note { margin: 10px 0 0; color: #78859a; font-size: 11px; line-height: 1.6; }
 
     .overview-toolbar {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: flex-end;
       justify-content: space-between;
       gap: 16px;
@@ -417,7 +418,8 @@ const dashboardHtml = `<!doctype html>
     .overview-toggle-copy { display: grid; gap: 3px; }
     .overview-toggle-copy small, .overview-toolbar-note { color: #8491a6; font-size: 10px; }
     .overview-toolbar-note { margin: 8px 0 0; line-height: 1.5; }
-    .overview-feedback { min-height: 1.4em; margin: 8px 0 0; color: var(--gold-soft); font-size: 11px; }
+    .overview-feedback { grid-column: 1 / -1; min-height: 1.4em; margin: 0; color: var(--gold-soft); font-size: 11px; }
+    .overview-feedback:empty { display: none; }
     .overview-block { margin: 25px 0 0; }
     .overview-block-heading {
       display: flex;
@@ -615,7 +617,7 @@ const dashboardHtml = `<!doctype html>
       .overview-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 760px) {
-      .overview-toolbar { align-items: stretch; flex-direction: column; }
+      .overview-toolbar { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
       .overview-toolbar-actions { justify-content: space-between; }
       .overview-health-grid { grid-template-columns: minmax(0, 1fr); }
     }
