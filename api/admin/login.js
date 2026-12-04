@@ -76,7 +76,14 @@ module.exports = async function login(req, res) {
       DIAGNOSTIC_CATEGORIES.has(error.diagnosticCategory)
       ? error.diagnosticCategory
       : 'unexpected_error';
-    console.error('Admin login failure stage: ' + diagnosticStage + '; category: ' + diagnosticCategory);
+    const diagnosticHttpStatus = error && typeof error === 'object' &&
+      Number.isInteger(error.diagnosticHttpStatus) &&
+      error.diagnosticHttpStatus >= 100 &&
+      error.diagnosticHttpStatus <= 599
+      ? '; http_status: ' + error.diagnosticHttpStatus
+      : '';
+    console.error('Admin login failure stage: ' + diagnosticStage + '; category: ' +
+      diagnosticCategory + diagnosticHttpStatus);
     return auth.sendJson(res, 503, { error: 'Sign-in is temporarily unavailable.' });
   }
 };

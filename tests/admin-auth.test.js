@@ -282,6 +282,7 @@ test('rate-limit EVAL failures log their operation and safe category', async fun
   const originalAbortController = global.AbortController;
   const originalConsoleError = console.error;
   const logs = [];
+  let rejectedHttpBodyRead = false;
   const scenarios = [
     {
       failAt: 1,
@@ -305,7 +306,16 @@ test('rate-limit EVAL failures log their operation and safe category', async fun
       failAt: 1,
       stage: 'rate_limit_ip',
       category: 'http_error',
-      response: { ok: false }
+      httpStatus: 429,
+      response: {
+        ok: false,
+        status: 429,
+        headers: { Authorization: 'Bearer ' + testRedisToken },
+        json: async function () {
+          rejectedHttpBodyRead = true;
+          return { error: testPassword };
+        }
+      }
     },
     {
       failAt: 1,
@@ -355,9 +365,11 @@ test('rate-limit EVAL failures log their operation and safe category', async fun
 
       assert.equal(res.statusCode, 503);
       assert.equal(evalCalls, scenario.failAt);
+      if (scenario.category === 'http_error') assert.equal(rejectedHttpBodyRead, false);
       const stageLog = logs.splice(0);
       assert.deepEqual(stageLog, [[
-        'Admin login failure stage: ' + scenario.stage + '; category: ' + scenario.category
+        'Admin login failure stage: ' + scenario.stage + '; category: ' + scenario.category +
+          (scenario.httpStatus ? '; http_status: ' + scenario.httpStatus : '')
       ]]);
       const loggedData = JSON.stringify(stageLog);
       assert.equal(loggedData.includes(testUsername), false);
