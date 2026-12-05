@@ -476,6 +476,155 @@ const dashboardHtml = `<!doctype html>
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition-duration: .01ms !important; }
     }
+    .dashboard-page#registration {
+      display: block;
+      min-height: 0;
+      align-items: stretch;
+      padding-top: 0;
+    }
+    .dashboard-page#registration > h1 { margin-bottom: 24px; }
+    .registration-manager, .registration-list-view, .registration-detail-view { min-width: 0; }
+    .registration-intro { margin: -10px 0 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .registration-filters {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) repeat(2, minmax(145px, .55fr)) auto auto;
+      align-items: end;
+      gap: 10px;
+      margin-bottom: 15px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #101725a8;
+    }
+    .registration-filter { display: grid; min-width: 0; gap: 6px; color: #b7c0d0; font-size: 10px; font-weight: 650; }
+    .registration-filter input {
+      width: 100%;
+      min-width: 0;
+      min-height: 40px;
+      padding: 8px 10px;
+      border: 1px solid #ffffff24;
+      border-radius: 8px;
+      color: #eef1f7;
+      background: #080d18;
+      font: inherit;
+      font-size: 12px;
+    }
+    .registration-action {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border: 1px solid #e7c56e55;
+      border-radius: 8px;
+      color: #f3dfa1;
+      background: #e7c56e12;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .registration-action:hover { background: #e7c56e20; }
+    .registration-action.secondary { border-color: #ffffff24; color: #c1cad8; background: #ffffff08; }
+    .registration-action:disabled { cursor: not-allowed; opacity: .55; }
+    .registration-status { min-height: 1.5em; margin: 0 0 12px; color: #a4aec0; font-size: 12px; }
+    .registration-status.error { color: #ffaaa7; }
+    .registration-ticket-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
+      gap: 14px;
+    }
+    .registration-ticket {
+      position: relative;
+      display: grid;
+      min-width: 0;
+      gap: 8px;
+      padding: 22px 15px 15px;
+      border: 1px solid #e7c56e35;
+      border-radius: 11px;
+      color: inherit;
+      background: linear-gradient(145deg, #182338, #0d1421);
+      cursor: pointer;
+      text-align: left;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+    .registration-ticket::before {
+      position: absolute;
+      top: -1px;
+      left: 13px;
+      width: 66px;
+      height: 8px;
+      border: 1px solid #e7c56e35;
+      border-top: 0;
+      border-radius: 0 0 5px 5px;
+      background: #1a2639;
+      content: "";
+    }
+    .registration-ticket:hover { transform: translateY(-2px); border-color: #e7c56e88; box-shadow: 0 12px 26px #0003; }
+    .registration-ticket-number { color: var(--gold-soft); font: 750 14px/1.35 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+    .registration-ticket-name { color: #f1f3f8; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .registration-ticket-meta { color: var(--muted); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+    .registration-ticket-open { margin-top: 3px; color: #d7c58c; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .registration-pagination { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 17px; }
+    .registration-page-count { color: var(--muted); font-size: 11px; text-align: center; }
+    .registration-detail-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .registration-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .registration-detail-card {
+      min-width: 0;
+      padding: clamp(16px, 3vw, 26px);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(145deg, #141e30ed, #0d1421f5);
+      box-shadow: 0 14px 32px #0000001c;
+    }
+    .registration-detail-title { margin: 0 0 5px; color: var(--gold-soft); font: 750 clamp(17px, 3vw, 23px)/1.4 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+    .registration-detail-date { margin: 0 0 20px; color: var(--muted); font-size: 12px; }
+    .registration-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; }
+    .registration-field { min-width: 0; padding: 12px; border: 1px solid #ffffff14; border-radius: 9px; background: #070b164d; }
+    .registration-field.wide { grid-column: 1 / -1; }
+    .registration-field dt { margin-bottom: 5px; color: #98a5ba; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .registration-field dd { margin: 0; color: #eef1f7; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .registration-attachments { display: grid; gap: 10px; margin-top: 22px; }
+    .registration-attachments h3 { margin: 0; color: #e8edf5; font-size: 13px; }
+    .registration-attachment { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px; padding: 11px; border: 1px solid #ffffff18; border-radius: 9px; background: #070b164d; }
+    .registration-attachment-name { min-width: 0; color: #dce2ed; font-size: 11px; overflow-wrap: anywhere; }
+    .registration-attachment-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .registration-attachment-error { color: #ffaaa7; font-size: 11px; }
+    .registration-manager [hidden] { display: none !important; }
+    @media (max-width: 900px) {
+      .registration-filters { grid-template-columns: minmax(160px, 1fr) repeat(2, minmax(125px, .65fr)); }
+    }
+    @media (max-width: 760px) {
+      .dashboard-page#registration { padding-top: 0; }
+      .registration-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .registration-filter.search { grid-column: 1 / -1; }
+      .registration-ticket-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+      .registration-pagination { flex-wrap: wrap; }
+    }
+    @media (max-width: 480px) {
+      .registration-filters { gap: 8px; padding: 11px; }
+      .registration-action { padding-right: 9px; padding-left: 9px; }
+      .registration-fields { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+      .registration-field.wide { grid-column: auto; }
+      .registration-attachment { align-items: flex-start; }
+      .registration-attachment-actions { width: 100%; }
+    }
+    @media print {
+      body { color: #111; background: #fff; }
+      .sidebar, .skip-link, .registration-intro, .registration-list-view,
+      .registration-detail-head, .registration-detail-status,
+      .registration-attachment-actions { display: none !important; }
+      .dashboard { display: block; min-height: 0; }
+      .main { display: block; min-height: 0; padding: 0; }
+      .main-inner { width: 100%; margin: 0; }
+      .dashboard-page#registration { display: block !important; min-height: 0; padding: 0; }
+      .dashboard-page#registration > h1 { display: none; }
+      .registration-detail-card { padding: 0; border: 0; color: #111; background: #fff; box-shadow: none; }
+      .registration-detail-title, .registration-field dd { color: #111; }
+      .registration-detail-date, .registration-field dt { color: #444; }
+      .registration-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .registration-field { border-color: #bbb; background: #fff; break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
@@ -635,6 +784,42 @@ const dashboardHtml = `<!doctype html>
         </section>
         <section class="dashboard-page" data-dashboard-page id="registration" aria-labelledby="page-registration" hidden>
           <h1 id="page-registration">REGISTRATION</h1>
+          <div class="registration-manager" id="registration-manager">
+            <p class="registration-intro">Search and review submitted registrations. Applicant details and uploaded files are restricted to this Owner Dashboard.</p>
+            <div class="registration-list-view" id="registration-list-view">
+              <form class="registration-filters" id="registration-filters">
+                <label class="registration-filter search">Search tickets, applicant names, or phone numbers
+                  <input id="registration-search" type="search" maxlength="100" autocomplete="off">
+                </label>
+                <label class="registration-filter">From date
+                  <input id="registration-from" type="date">
+                </label>
+                <label class="registration-filter">To date
+                  <input id="registration-to" type="date">
+                </label>
+                <button class="registration-action" type="submit">Search</button>
+                <button class="registration-action secondary" id="registration-clear" type="button">Clear</button>
+              </form>
+              <p class="registration-status" id="registration-list-status" role="status" aria-live="polite">Loading registrations…</p>
+              <div class="registration-ticket-grid" id="registration-ticket-grid"></div>
+              <div class="registration-pagination" id="registration-pagination" hidden>
+                <button class="registration-action secondary" id="registration-previous" type="button">Previous</button>
+                <span class="registration-page-count" id="registration-page-count"></span>
+                <button class="registration-action secondary" id="registration-next" type="button">Next</button>
+              </div>
+            </div>
+            <section class="registration-detail-view" id="registration-detail-view" aria-label="Registration details" hidden>
+              <div class="registration-detail-head">
+                <button class="registration-action secondary" id="registration-return" type="button">Return to Registration List</button>
+                <div class="registration-detail-actions">
+                  <button class="registration-action secondary" id="registration-copy" type="button">Copy Ticket Number</button>
+                  <button class="registration-action" id="registration-print" type="button">Print Registration Details</button>
+                </div>
+              </div>
+              <p class="registration-status" id="registration-detail-status" role="status" aria-live="polite"></p>
+              <div class="registration-detail-card" id="registration-detail-content"></div>
+            </section>
+          </div>
         </section>
         <section class="dashboard-page" data-dashboard-page id="approvals" aria-labelledby="page-approvals" hidden>
           <h1 id="page-approvals">APPROVALS</h1>

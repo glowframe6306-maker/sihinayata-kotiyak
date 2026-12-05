@@ -117,7 +117,7 @@ html[data-theme=light] .field select option{background:#fff;color:#101a44}
 .ticket dl{margin:0;flex:1;min-width:0}
 .ticket dt{font-size:11px;color:var(--text-dim);letter-spacing:.4px}
 .ticket dd{margin:0 0 6px;font-size:15px;font-weight:600;word-break:break-word}
-.ticket .ref{font:700 18px ui-monospace,Consolas,monospace;color:var(--gold-400);letter-spacing:1px}
+.ticket .ref{font:700 18px ui-monospace,Consolas,monospace;color:var(--gold-400);letter-spacing:1px;user-select:all}
 #qr{flex:none;width:112px;height:112px;border-radius:8px;background:#fff;padding:6px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .actions .btn{margin:0;min-height:44px;font-size:14px;text-decoration:none}
@@ -360,7 +360,7 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
       </div>
     </div>
     <div class="view" id="viewReg" hidden>
-    <h1 class="title">Online Registration</h1>
+    <h1 class="title sin">සිහිනයට කෝටියක් සඳහා ලියාපදිංචි වන්න</h1>
     <p class="subtitle">සිහිනයට කෝටියක් · Sihinayata Kotiyak</p>
     <div id="formWrap">
       <div class="progress" aria-hidden="true"><span id="bar"></span></div>
@@ -394,6 +394,7 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
             <span class="cap-label" id="capLabel">I am not a robot</span><span class="cap-note">Protected</span>
           </div>
           <div id="tsBox"></div><span class="field-error" id="e-cap"></span>
+          <span class="field-error" id="e-submit" role="alert"></span>
           <label class="chk"><input type="checkbox" id="terms"><span>I agree to the <b>Terms</b> and <b>Privacy Policy</b>, and allow my name, age and phone number to be used for this programme.</span></label>
           <span class="field-error" id="e-terms"></span>
           <input class="hp" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -407,6 +408,7 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
       <div class="ticket"><dl><dt>NAME</dt><dd id="tkName"></dd><dt>CATEGORY</dt><dd id="tkCat"></dd><dt>REFERENCE</dt><dd class="ref" id="tkRef"></dd></dl><canvas id="qr" width="100" height="100" aria-label="QR code of your reference number"></canvas></div>
       <div class="actions">
         <button class="btn full" id="dl" type="button">Download ticket</button>
+        <button class="btn alt full" id="copyRef" type="button">Copy Ticket Number</button>
         <a class="btn alt" id="wa" target="_blank" rel="noopener">WhatsApp</a>
         <a class="btn alt" id="fb" target="_blank" rel="noopener">Facebook</a>
       </div>
@@ -593,8 +595,23 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
   var $ = function(id){ return document.getElementById(id); };
   var f=$('f'), card=$('card'), cap=$('captcha'), capBox=$('capBox');
   var step=1, TOTAL=3, loadedAt=Date.now(), verified=false, tsToken='', category='', sound=false, ref='';
+  var submissionKey='', submissionToken='', submitting=false;
+  var submissionControlState=[];
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var store={ get:function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:function(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
+  function resetSubmissionDraft(){ if(!submitting){ submissionKey=''; submissionToken=''; } }
+  function lockSubmissionControls(locked){
+    if(locked){
+      submissionControlState=[].map.call(f.querySelectorAll('input,textarea,button,select'),function(control){
+        var state={control:control,disabled:control.disabled}; control.disabled=true; return state;
+      });
+      return;
+    }
+    submissionControlState.forEach(function(state){ state.control.disabled=state.disabled; });
+    submissionControlState=[];
+  }
+  f.addEventListener('input',resetSubmissionDraft);
+  f.addEventListener('change',resetSubmissionDraft);
 
   
   function chime(){
@@ -625,6 +642,7 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
   var cats=[].slice.call(document.querySelectorAll('.cat'));
   cats.forEach(function(b){ b.addEventListener('click',function(){
     category=b.getAttribute('data-v'); cats.forEach(function(x){ x.setAttribute('aria-checked',x===b?'true':'false'); }); err('cat','');
+    resetSubmissionDraft();
   }); });
 
   // robot check
@@ -655,7 +673,7 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
       var d=document.createElement('div'); d.className='thumb';
       var im=document.createElement('img'); im.src=p.url; im.alt='Photo '+(i+1);
       var x=document.createElement('button'); x.type='button'; x.setAttribute('aria-label','Remove photo '+(i+1)); x.textContent='\u00d7';
-      x.addEventListener('click',function(){ URL.revokeObjectURL(p.url); photos.splice(i,1); err('photo',''); renderThumbs(); });
+      x.addEventListener('click',function(){ URL.revokeObjectURL(p.url); photos.splice(i,1); err('photo',''); resetSubmissionDraft(); renderThumbs(); });
       d.appendChild(im); d.appendChild(x); t.appendChild(d);
     });
     var full=photos.length>=MAX_PHOTOS;
@@ -671,7 +689,7 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
       if(file.size>MAX_MB*1024*1024){ msg='Each photo must be under '+MAX_MB+' MB'; return; }
       photos.push({file:file,url:URL.createObjectURL(file)});
     });
-    this.value=''; err('photo',msg); renderThumbs();
+    this.value=''; err('photo',msg); resetSubmissionDraft(); renderThumbs();
   });
 
   // steps
@@ -700,18 +718,92 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
     e.preventDefault();
     if(!validStep()){ shake(); return; }
     if(step<TOTAL){ step++; render(); card.scrollIntoView({block:'nearest'}); return; }
-    var b=$('next'); b.disabled=true; b.innerHTML='<span class="spinner"></span>';
-    // send the entry to your backend here (name, age, phone, category, dream, tsToken, photos[].file \u2013 optional, send as multipart/form-data)
-    setTimeout(done,900);
+    if(submitting) return;
+    submitting=true;
+    submitRegistration();
   });
 
   // success + ticket
-  function done(){
-    ref='SKL-'+String(Math.floor(Math.random()*10000)).padStart(4,'0')+'-'+String(Math.floor(Math.random()*10000)).padStart(4,'0');  // demo only: real reference numbers should come from your server
+  function makeDraftToken(){
+    var bytes=new Uint8Array(32); window.crypto.getRandomValues(bytes);
+    var binary=''; bytes.forEach(function(value){ binary+=String.fromCharCode(value); });
+    return window.btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  async function postRegistration(payload){
+    var response=await fetch('/api/registration',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    });
+    var result;
+    try{ result=await response.json(); }catch(e){ throw new Error('Registration could not be saved right now. Please try again later.'); }
+    if(!response.ok) throw new Error(result&&result.error?result.error:'Registration could not be saved right now. Please try again later.');
+    return result;
+  }
+  function setSubmitError(message){
+    var error=$('e-submit'); error.textContent=message||''; error.classList.toggle('show',!!message);
+  }
+  async function submitRegistration(){
+    var button=$('next');
+    lockSubmissionControls(true); button.disabled=true; button.setAttribute('aria-busy','true');
+    button.innerHTML='<span class="spinner"></span>';
+    setSubmitError('');
+    try{
+      if(!submissionKey){ submissionKey=window.crypto.randomUUID(); submissionToken=makeDraftToken(); }
+      var prepared=await postRegistration({
+        action:'prepare',
+        idempotencyKey:submissionKey,
+        draftToken:submissionToken,
+        fields:{
+          name:$('name').value,
+          age:$('age').value,
+          phone:$('phone').value,
+          category:category,
+          dream:$('dream').value,
+          termsAccepted:$('terms').checked,
+          website:$('website').value
+        },
+        photos:photos.map(function(photo){ return {name:photo.file.name,type:photo.file.type,size:photo.file.size}; })
+      });
+      if(prepared.completed){ finishRegistration(prepared.registration); return; }
+
+      for(var i=0;i<prepared.uploads.length;i++){
+        var upload=prepared.uploads[i], photo=photos[upload.index];
+        if(!photo) throw new Error('A selected photo could not be matched. Please try again.');
+        var uploaded=await fetch(upload.url,{
+          method:'PUT',
+          headers:{'Content-Type':photo.file.type},
+          body:photo.file
+        });
+        if(!uploaded.ok) throw new Error('A photo could not be uploaded. Your registration has not been submitted; please try again.');
+      }
+
+      var completed=await postRegistration({
+        action:'complete',
+        idempotencyKey:submissionKey,
+        draftToken:submissionToken,
+        draftId:prepared.draftId
+      });
+      if(!completed.registration||!completed.registration.ticketNumber){
+        throw new Error('The server did not confirm your registration. Please try again.');
+      }
+      finishRegistration(completed.registration);
+    }catch(error){
+      setSubmitError(error&&error.message?error.message:'Registration could not be saved right now. Please try again later.');
+      if(error&&/expired|already been started/i.test(error.message)){ submissionKey=''; submissionToken=''; }
+      button.innerHTML='<span id="nextText">Submit Entry</span>';
+      button.removeAttribute('aria-busy'); lockSubmissionControls(false);
+      submitting=false;
+    }
+  }
+  function finishRegistration(registration){
+    if(!registration||typeof registration.ticketNumber!=='string'||!registration.ticketNumber.trim()) throw new Error('The server did not confirm your registration.');
+    ref=registration.ticketNumber;
     $('formWrap').style.display='none'; $('ok').style.display='block';
-    $('okText').textContent='You\u2019re in, '+$('name').value.trim()+'! Keep this ticket safe.';
+    $('okText').textContent='ඔබගේ ලියාපදිංචිය සාර්ථකයි! ඔබගේ ටිකට් අංකය ආරක්ෂිතව තබාගන්න.';
     $('tkName').textContent=$('name').value.trim(); $('tkCat').textContent=category; $('tkRef').textContent=ref;
-    try{ var L=JSON.parse(store.get('skl_regs')||'[]'); L.push({ref:ref,name:$('name').value.trim(),cat:category,t:Date.now()}); store.set('skl_regs',JSON.stringify(L)); }catch(e){}
+    try{ var L=JSON.parse(store.get('skl_regs')||'[]'); L.push({ref:ref,name:$('name').value.trim(),cat:category,t:Date.parse(registration.registeredAt)||Date.now()}); store.set('skl_regs',JSON.stringify(L)); }catch(e){}
     drawQR($('qr'),100);
     var msg='I just registered for Sihinayata Kotiyak! My reference: '+ref;
     $('wa').href='https://wa.me/?text='+encodeURIComponent(msg+' '+location.href);
@@ -739,6 +831,16 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
     var qc=document.createElement('canvas'); drawQR(qc,260);
     if(qc.style.display!=='none'){ c.fillStyle='#fff'; c.fillRect(630,110,240,240); c.drawImage(qc,640,120,220,220); c.fillStyle='#9fb0d9'; c.font='14px "Segoe UI",sans-serif'; c.fillText('Keep this ticket safe',650,385); }
     cv.toBlob(function(bl){ var a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download='sihinayata-kotiyak-'+ref+'.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },2000); });
+  });
+  $('copyRef').addEventListener('click',function(){
+    var button=this, original='Copy Ticket Number';
+    function copied(ok){ button.textContent=ok?'Copied!':'Copy unavailable'; setTimeout(function(){ button.textContent=original; },1800); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ref).then(function(){ copied(true); },function(){ copied(false); });
+      return;
+    }
+    var input=document.createElement('textarea'); input.value=ref; input.setAttribute('readonly',''); input.style.position='fixed'; input.style.opacity='0'; document.body.appendChild(input); input.select();
+    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){} input.remove(); copied(ok);
   });
 
   // confetti

@@ -168,11 +168,15 @@ test('Owner login creates a protected, revocable session', async function () {
     assert.ok(mainMatch[1].includes(openingTag), 'Page should exist: ' + page[1]);
     assert.ok(mainMatch[1].includes('<h1 id="page-' + page[0] + '">' + page[1] + '</h1>'));
     if (index > 0) {
-      assert.match(mainMatch[1], new RegExp(
-        '<section class="dashboard-page" data-dashboard-page id="' + page[0] +
-        '" aria-labelledby="page-' + page[0] + '" hidden>\\s*<h1 id="page-' +
-        page[0] + '">' + page[1] + '<\\/h1>\\s*<\\/section>'
-      ));
+      if (page[0] === 'registration') {
+        assert.match(mainMatch[1], /<section class="dashboard-page" data-dashboard-page id="registration" aria-labelledby="page-registration" hidden>\s*<h1 id="page-registration">REGISTRATION<\/h1>\s*<div class="registration-manager" id="registration-manager">/);
+      } else {
+        assert.match(mainMatch[1], new RegExp(
+          '<section class="dashboard-page" data-dashboard-page id="' + page[0] +
+          '" aria-labelledby="page-' + page[0] + '" hidden>\\s*<h1 id="page-' +
+          page[0] + '">' + page[1] + '<\\/h1>\\s*<\\/section>'
+        ));
+      }
     }
   });
   const dashboardStart = mainMatch[1].indexOf(
