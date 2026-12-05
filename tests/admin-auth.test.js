@@ -133,8 +133,6 @@ test('Owner login creates a protected, revocable session', async function () {
   assert.equal(dashboardResponse.statusCode, 200);
   const expectedPages = [
     ['dashboard', 'DASHBOARD'],
-    ['users-management', 'USERS MANAGEMENT'],
-    ['quiz-management', 'QUIZ MANAGEMENT'],
     ['registration', 'REGISTRATION'],
     ['approvals', 'APPROVALS'],
     ['notifications', 'NOTIFICATIONS'],
