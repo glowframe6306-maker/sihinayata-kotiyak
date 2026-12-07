@@ -98,7 +98,15 @@ test('missing COMMITTEE_PASSWORD fails closed and records a safe diagnostic', as
     await login(request('POST', { password: 'test-password' }), res);
     assert.equal(res.statusCode, 503);
     assert.deepEqual(JSON.parse(res.body), { error: 'Committee Admin sign-in is temporarily unavailable.' });
-    assert.deepEqual(diagnostics, ['Committee Admin configuration missing: COMMITTEE_PASSWORD is not configured.']);
+
+    process.env.COMMITTEE_PASSWORD = '';
+    const emptyPasswordConfig = response();
+    await login(request('POST', { password: 'test-password' }), emptyPasswordConfig);
+    assert.equal(emptyPasswordConfig.statusCode, 503);
+    assert.deepEqual(diagnostics, [
+      'Committee Admin configuration missing: COMMITTEE_PASSWORD is not configured.',
+      'Committee Admin configuration missing: COMMITTEE_PASSWORD is not configured.'
+    ]);
   } finally {
     console.error = originalError;
     ENV_NAMES.forEach(function (name) {
@@ -136,6 +144,8 @@ test('password-only login rejects incorrect passwords and creates an isolated se
     assert.equal(auth.credentialsMatch(config, 'wrong-password'), false);
     assert.equal(auth.credentialsMatch(config, ''), false);
     assert.deepEqual(auth.parseLoginBody({ password: password }), { password: password });
+    assert.equal(auth.parseLoginBody({ password: '' }), null);
+    assert.equal(auth.parseLoginBody({}), null);
     assert.equal(auth.parseLoginBody({ username: 'legacy-user', password: password }), null);
 
     const rejected = response();
@@ -171,6 +181,29 @@ test('password-only login rejects incorrect passwords and creates an isolated se
     assert.match(signedOut.headers['set-cookie'], /HttpOnly/);
     assert.match(signedOut.headers['set-cookie'], /SameSite=Strict/);
     assert.match(signedOut.headers['set-cookie'], /Secure/);
+  } finally {
+    global.fetch = originalFetch;
+    restoreEnvironment();
+  }
+});
+
+test('password-only login remains rate limited by IP and shared credential', async function () {
+  const restoreEnvironment = configureCommitteeAdmin('committee-test-password');
+  const originalFetch = global.fetch;
+  const counts = [6, 1, 1, 21];
+  const commands = [];
+  global.fetch = async function (url, options) {
+    const command = JSON.parse(options.body);
+    commands.push(command);
+    return { ok: true, json: async function () { return { result: counts.shift() }; } };
+  };
+  try {
+    const config = auth.getConfig();
+    assert.equal(await auth.loginRateAllowed(config, request('POST', { password: 'x' })), false);
+    assert.equal(await auth.loginRateAllowed(config, request('POST', { password: 'x' })), false);
+    assert.match(commands[0][3], /^sik:committee-admin:login:ip:/);
+    assert.equal(commands[1][3], 'sik:committee-admin:login:password');
+    assert.equal(commands[3][3], 'sik:committee-admin:login:password');
   } finally {
     global.fetch = originalFetch;
     restoreEnvironment();
