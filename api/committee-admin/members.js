@@ -60,7 +60,7 @@ module.exports = async function members(req, res) {
     res.setHeader('Allow', 'GET, POST, PATCH, DELETE');
     return send(res, 405, { error: 'Method not allowed.' });
   }
-  if (!auth.isSameOrigin(req)) return send(res, 403, { error: 'Request rejected.' });
+  if (req.method !== 'GET' && !auth.isSameOrigin(req)) return send(res, 403, { error: 'Request rejected.' });
   try {
     if (!await requireAdmin(req, res)) return;
     const sql = await storage.getSql();

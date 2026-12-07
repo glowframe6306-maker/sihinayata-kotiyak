@@ -9,6 +9,7 @@ const login = require('../api/committee-admin/login');
 const logout = require('../api/committee-admin/logout');
 const members = require('../api/committee-admin/members');
 const dashboard = require('../api/committee-admin/dashboard');
+const committeeStorage = require('../lib/committee-storage');
 
 const ENV_NAMES = [
   'COMMITTEE_PASSWORD',
@@ -226,6 +227,46 @@ test('expired committee session is rejected by the protected dashboard', async f
     assert.match(res.headers['set-cookie'], /Max-Age=0/);
   } finally {
     global.fetch = originalFetch;
+    restoreEnvironment();
+  }
+});
+
+test('authenticated member GET works without Origin while mutations still require it', async function () {
+  const restoreEnvironment = configureCommitteeAdmin('committee-test-password');
+  const originalFetch = global.fetch;
+  const originalGetSql = committeeStorage.getSql;
+  global.fetch = async function () {
+    return {
+      ok: true,
+      json: async function () {
+        return { result: JSON.stringify({ role: 'COMMITTEE_ADMIN', permissions: ['committee-members:*'] }) };
+      }
+    };
+  };
+  committeeStorage.getSql = async function () {
+    return { query: async function () { return []; } };
+  };
+  try {
+    const readRequest = request('GET', undefined, {
+      origin: undefined,
+      cookie: 'sik_committee_admin_session=' + 'b'.repeat(64)
+    });
+    assert.equal(auth.isSameOrigin(readRequest), false);
+    const readResponse = response();
+    await members(readRequest, readResponse);
+    assert.equal(readResponse.statusCode, 200);
+    assert.deepEqual(JSON.parse(readResponse.body), { members: [] });
+
+    const mutationResponse = response();
+    await members(request('POST', { fullName: 'Member', position: 'Position' }, {
+      origin: undefined,
+      cookie: 'sik_committee_admin_session=' + 'b'.repeat(64)
+    }), mutationResponse);
+    assert.equal(mutationResponse.statusCode, 403);
+    assert.deepEqual(JSON.parse(mutationResponse.body), { error: 'Request rejected.' });
+  } finally {
+    global.fetch = originalFetch;
+    committeeStorage.getSql = originalGetSql;
     restoreEnvironment();
   }
 });
