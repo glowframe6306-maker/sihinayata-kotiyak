@@ -1,6 +1,5 @@
 (function () {
   const form = document.getElementById('login');
-  const username = document.getElementById('username');
   const password = document.getElementById('password');
   const submit = document.getElementById('submit');
   const status = document.getElementById('status');
@@ -19,10 +18,10 @@
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: username.value, password: password.value })
+        body: JSON.stringify({ password: password.value })
       });
       const result = await response.json();
-      if (!response.ok || result.authenticated !== true) throw new Error(result.error || 'The username or password is incorrect.');
+      if (!response.ok || result.authenticated !== true) throw new Error(result.error || 'The password is incorrect.');
       window.location.assign('/committee-admin/dashboard');
     } catch (error) {
       status.textContent = error.message;

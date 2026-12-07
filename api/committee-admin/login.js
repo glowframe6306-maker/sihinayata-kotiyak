@@ -11,14 +11,21 @@ module.exports = async function login(req, res) {
   const credentials = auth.parseLoginBody(req.body);
   if (!credentials) return auth.sendJson(res, 400, { error: 'Invalid request.' });
   const config = auth.getConfig();
-  if (!config) return auth.sendJson(res, 503, { error: 'Committee Admin sign-in is temporarily unavailable.' });
+  if (!config) {
+    if (typeof process.env.COMMITTEE_PASSWORD !== 'string' || process.env.COMMITTEE_PASSWORD.length === 0) {
+      console.error('Committee Admin configuration missing: COMMITTEE_PASSWORD is not configured.');
+    } else {
+      console.error('Committee Admin storage configuration is incomplete.');
+    }
+    return auth.sendJson(res, 503, { error: 'Committee Admin sign-in is temporarily unavailable.' });
+  }
   try {
     if (!await auth.loginRateAllowed(config, req)) {
       res.setHeader('Retry-After', '900');
       return auth.sendJson(res, 429, { error: 'Too many sign-in attempts. Try again later.' });
     }
-    if (!auth.credentialsMatch(config, credentials.username, credentials.password)) {
-      return auth.sendJson(res, 401, { error: 'The username or password is incorrect.' });
+    if (!auth.credentialsMatch(config, credentials.password)) {
+      return auth.sendJson(res, 401, { error: 'The password is incorrect.' });
     }
     const token = await auth.createSession(config);
     res.setHeader('Set-Cookie', auth.serializeCookie(req, token));

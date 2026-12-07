@@ -642,7 +642,6 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
       <form class="committee-admin-popup" id="committeeAdminLogin">
         <h2 class="sin" id="committeeAdminTitle">Executive Committee Admin</h2>
         <p class="sin">සිහිනයට කෝටියක් විධායක මණ්ඩල කළමනාකරණය</p>
-        <label><span class="sin">Username</span><input id="committeeAdminUsername" type="text" autocomplete="username" maxlength="128" required></label>
         <label><span class="sin">Password</span><div class="committee-password-row"><input id="committeeAdminPassword" type="password" autocomplete="current-password" maxlength="1024" required><button id="committeeAdminShow" type="button">Show</button></div></label>
         <p class="committee-admin-status" id="committeeAdminStatus" role="alert"></p>
         <div class="committee-admin-actions"><button id="committeeAdminClose" type="button">Close</button><button class="primary" id="committeeAdminSubmit" type="submit">Sign in</button></div>
@@ -1028,13 +1027,13 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
     var logo=$('card').querySelector('.emblem-logo'),clicks=0,timer=null;
     if(!logo)return;
     logo.style.cursor='pointer';
-    logo.addEventListener('click',function(){if(timer)clearTimeout(timer);timer=setTimeout(function(){clicks=0;},900);clicks+=1;if(clicks>=5){clicks=0;clearTimeout(timer);timer=null;$('committeeAdminModal').hidden=false;$('committeeAdminUsername').focus();}});
+    logo.addEventListener('click',function(){if(timer)clearTimeout(timer);timer=setTimeout(function(){clicks=0;},900);clicks+=1;if(clicks>=5){clicks=0;clearTimeout(timer);timer=null;$('committeeAdminModal').hidden=false;$('committeeAdminPassword').focus();}});
     $('committeeAdminClose').addEventListener('click',function(){ $('committeeAdminModal').hidden=true;$('committeeAdminPassword').value='';$('committeeAdminStatus').textContent='';});
     $('committeeAdminModal').addEventListener('click',function(e){if(e.target===this)$('committeeAdminClose').click();});
     $('committeeAdminShow').addEventListener('click',function(){var p=$('committeeAdminPassword'),reveal=p.type==='password';p.type=reveal?'text':'password';this.textContent=reveal?'Hide':'Show';});
     $('committeeAdminLogin').addEventListener('submit',async function(e){
       e.preventDefault();var submit=$('committeeAdminSubmit'),status=$('committeeAdminStatus');submit.disabled=true;submit.textContent='Signing in…';status.textContent='';
-      try{var response=await fetch('/api/committee-admin/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('committeeAdminUsername').value,password:$('committeeAdminPassword').value})});var result=await response.json();if(!response.ok||result.authenticated!==true)throw new Error(result.error||'The username or password is incorrect.');window.location.assign('/committee-admin/dashboard');}
+      try{var response=await fetch('/api/committee-admin/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('committeeAdminPassword').value})});var result=await response.json();if(!response.ok||result.authenticated!==true)throw new Error(result.error||'The password is incorrect.');window.location.assign('/committee-admin/dashboard');}
       catch(error){status.textContent=error.message||'Committee Admin sign-in is unavailable.';$('committeeAdminPassword').value='';submit.disabled=false;submit.textContent='Sign in';}
     });
   })();
