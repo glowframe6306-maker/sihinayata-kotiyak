@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="si">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Executive Committee Admin</title>
+  <style>
+    :root{color-scheme:dark;font-family:"Segoe UI","Iskoola Pota",system-ui,sans-serif;color:#eef1f7;background:#070b16}
+    *{box-sizing:border-box}body{min-height:100svh;margin:0;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 0,#182440,transparent 46%),#070b16}
+    .portal{width:min(100%,420px);padding:28px;border:1px solid #e7bb4c66;border-radius:18px;background:#101725;box-shadow:0 24px 70px #000b}
+    h1{margin:0 0 8px;color:#fff3c4;font-size:24px}.intro{margin:0 0 20px;color:#a4aec0;font-size:13px}
+    form{display:grid;gap:12px}label{display:grid;gap:7px;font-size:12px;font-weight:700}.password{display:flex;gap:8px}
+    input{width:100%;min-height:46px;padding:11px;border:1px solid #ffffff24;border-radius:9px;background:#090e19;color:#eef1f7}
+    button{min-height:46px;border:1px solid #e7bb4c66;border-radius:9px;background:#182136;color:#eef1f7;cursor:pointer}
+    .submit{color:#241a00;background:linear-gradient(135deg,#fff3c4,#e7bb4c)}
+    .status{min-height:20px;margin:4px 0;color:#ffb4b4;font-size:12px}.password button{flex:none;padding:0 12px}
+  </style>
+</head>
+<body>
+  <main class="portal">
+    <h1>Executive Committee Admin</h1>
+    <p class="intro" lang="si">සිහිනයට කෝටියක් විධායක මණ්ඩල කළමනාකරණය</p>
+    <form id="login">
+      <label>Username<input id="username" autocomplete="username" maxlength="128" required></label>
+      <label>Password<div class="password"><input id="password" type="password" autocomplete="current-password" maxlength="1024" required><button id="show" type="button">Show</button></div></label>
+      <p class="status" id="status" role="alert"></p>
+      <button class="submit" id="submit" type="submit">Sign in</button>
+    </form>
+  </main>
+  <script src="/Assets/committee-admin-login.js"></script>
+</body>
+</html>

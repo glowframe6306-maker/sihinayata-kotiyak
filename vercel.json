@@ -4,6 +4,14 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/committee-admin/dashboard",
+      "destination": "/api/committee-admin/dashboard"
+    },
+    {
+      "source": "/committee-admin/login",
+      "destination": "/committee-admin-login.html"
+    },
+    {
       "source": "/adminportal/dashboard",
       "destination": "/api/admin/dashboard"
     },
