@@ -6,7 +6,7 @@ const path = require('node:path');
 const test = require('node:test');
 const auth = require('../lib/committee-admin-auth');
 const login = require('../api/committee-admin/login');
-const session = require('../api/committee-admin/session');
+const members = require('../api/committee-admin/members');
 const dashboard = require('../api/committee-admin/dashboard');
 
 function request(method, body, headers) {
@@ -53,10 +53,25 @@ test('committee admin authentication is separate and fails closed without its co
   }
 });
 
-test('committee admin dashboard rejects an existing owner-style session', async function () {
-  const config = auth.getConfig();
-  assert.equal(config, null);
+test('existing owner session cookie cannot authorize committee member access', async function () {
+  const names = ['COMMITTEE_ADMIN_USERNAME', 'COMMITTEE_ADMIN_PASSWORD_HASH', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'VERCEL'];
+  const previous = Object.fromEntries(names.map(function (name) { return [name, process.env[name]]; }));
+  process.env.COMMITTEE_ADMIN_USERNAME = 'test-committee-admin';
+  process.env.COMMITTEE_ADMIN_PASSWORD_HASH = 'test-hash';
+  process.env.UPSTASH_REDIS_REST_URL = 'https://redis.example.test';
+  process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
+  process.env.VERCEL = '1';
   const res = response();
-  await session(request('GET'), res);
-  assert.equal(res.statusCode, 503);
+  try {
+    await members(request('GET', undefined, {
+      cookie: 'sik_admin_session=' + 'a'.repeat(64)
+    }), res);
+    assert.equal(res.statusCode, 401);
+    assert.deepEqual(JSON.parse(res.body), { error: 'Committee Admin authentication required.' });
+  } finally {
+    names.forEach(function (name) {
+      if (previous[name] === undefined) delete process.env[name];
+      else process.env[name] = previous[name];
+    });
+  }
 });
