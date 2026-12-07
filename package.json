@@ -1,14 +1,15 @@
 {
   "private": true,
   "engines": {
-    "node": ">=20"
+    "node": ">=20.3.0"
   },
   "scripts": {
     "test": "node --test"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
-    "@vercel/blob": "^2.9.0"
+    "@vercel/blob": "^2.9.0",
+    "sharp": "0.34.5"
   },
   "overrides": {
     "zod": "^4.6.7"

@@ -377,7 +377,7 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
               <button type="button" class="cat" role="radio" aria-checked="false" data-v="Family">Family</button>
             </div><span class="field-error" id="e-cat"></span></div>
           <div class="field"><span class="field-label">ඡායාරූප එක් කරන්න <em class="opt">(optional)</em></span>
-            <input type="file" id="photoIn" accept="image/*" multiple style="display:none">
+            <input type="file" id="photoIn" accept="image/jpeg,image/png" multiple style="display:none">
             <button type="button" class="photo-add" id="photoBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><span id="photoBtnText">Add photos</span></button>
             <span class="photo-hint">Max 3 photos &middot; JPG / PNG &middot; max 5 MB each</span>
             <div class="thumbs" id="thumbs"></div><span class="field-error" id="e-photo"></span></div>
@@ -685,7 +685,7 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
     var msg='';
     [].forEach.call(this.files,function(file){
       if(photos.length>=MAX_PHOTOS){ msg='You can add up to '+MAX_PHOTOS+' photos'; return; }
-      if(!/^image\//.test(file.type)){ msg='Only image files are allowed'; return; }
+      if(!['image/jpeg','image/png'].includes(file.type.toLowerCase())){ msg='Only JPG and PNG images are allowed'; return; }
       if(file.size>MAX_MB*1024*1024){ msg='Each photo must be under '+MAX_MB+' MB'; return; }
       photos.push({file:file,url:URL.createObjectURL(file)});
     });

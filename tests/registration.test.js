@@ -2,12 +2,22 @@
 
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
+const { Writable } = require('node:stream');
 const test = require('node:test');
+const sharp = require('sharp');
 const registrationApi = require('../api/registration');
 const adminRegistrations = require('../api/admin/registrations');
 const adminRegistrationFile = require('../api/admin/registration-file');
+const auth = require('../lib/admin-auth');
 const storage = require('../lib/registration-storage');
 const registration = require('../lib/registration-service');
+
+function makeImage(format) {
+  const image = sharp({
+    create: { width: 2, height: 2, channels: 3, background: { r: 20, g: 80, b: 140 } }
+  });
+  return format === 'png' ? image.png().toBuffer() : image.jpeg().toBuffer();
+}
 
 function validBody(photos) {
   return {
@@ -31,6 +41,8 @@ function makeFakeStorage() {
   const rows = new Map();
   let ticketSequence = 0;
   const files = new Map();
+  const signedTokenOptions = [];
+  const presignedUploadOptions = [];
   const sql = {
     query: async function (query, params) {
       if (query.startsWith('SELECT id, idempotency_key')) {
@@ -106,18 +118,78 @@ function makeFakeStorage() {
       if (!file) throw new BlobNotFoundError('not found');
       return file;
     },
-    issueSignedToken: async function (options) { return { pathname: options.pathname }; },
+    issueSignedToken: async function (options) {
+      signedTokenOptions.push(options);
+      return { pathname: options.pathname };
+    },
     presignUrl: async function (token, options) {
+      presignedUploadOptions.push(options);
       return { presignedUrl: 'https://private.blob.test/' + encodeURIComponent(token.pathname) };
     },
     get: async function (pathname) {
       const file = files.get(pathname);
       if (!file) throw new BlobNotFoundError('not found');
-      return { statusCode: 200, stream: new ReadableStream(), blob: file };
+      return {
+        statusCode: 200,
+        stream: new ReadableStream({
+          start: function (controller) {
+            controller.enqueue(new Uint8Array(file.bytes));
+            controller.close();
+          }
+        }),
+        blob: file
+      };
     }
   };
 
-  return { sql: sql, blob: blob, rows: rows, files: files };
+  return {
+    sql: sql,
+    blob: blob,
+    rows: rows,
+    files: files,
+    signedTokenOptions: signedTokenOptions,
+    presignedUploadOptions: presignedUploadOptions
+  };
+}
+
+async function preparePhotoUpload(fake, options) {
+  const service = registration.createRegistrationService(fake.sql, fake.blob);
+  const body = validBody([{
+    name: options.name,
+    type: options.type,
+    size: options.declaredSize === undefined ? options.bytes.length : options.declaredSize
+  }]);
+  const prepared = await service.prepare(body);
+  const draft = Array.from(fake.rows.values())[0];
+  if (options.store !== false) {
+    const photo = draft.attachments[0];
+    fake.files.set(photo.pathname, {
+      pathname: photo.pathname,
+      size: options.blobSize === undefined ? photo.size : options.blobSize,
+      contentType: options.blobContentType || photo.contentType,
+      bytes: options.blobBytes || options.bytes
+    });
+  }
+  return {
+    service: service,
+    body: {
+      idempotencyKey: body.idempotencyKey,
+      draftToken: body.draftToken,
+      draftId: draft.id
+    },
+    draft: draft,
+    prepared: prepared
+  };
+}
+
+async function assertPhotoCompletionRejected(options) {
+  const fake = makeFakeStorage();
+  const prepared = await preparePhotoUpload(fake, options);
+  await assert.rejects(prepared.service.complete(prepared.body), function (error) {
+    return error instanceof registration.RegistrationError && error.statusCode === 409;
+  });
+  assert.equal(prepared.draft.submission_state, 'pending_upload');
+  assert.equal(prepared.draft.ticket_number, null);
 }
 
 test('submission validation preserves form values and enforces existing rules', function () {
@@ -139,6 +211,8 @@ test('submission validation preserves form values and enforces existing rules', 
     function (value) { value.fields.category = 'Other'; },
     function (value) { value.fields.termsAccepted = false; },
     function (value) { value.photos = [{ name: 'wrong.txt', type: 'text/plain', size: 1 }]; },
+    function (value) { value.photos = [{ name: 'wrong.jpg', type: 'image/png', size: 1 }]; },
+    function (value) { value.photos = [{ name: 'animated.gif', type: 'image/gif', size: 1 }]; },
     function (value) { value.photos = [{ name: 'large.jpg', type: 'image/jpeg', size: 5 * 1024 * 1024 + 1 }]; },
     function (value) { value.photos = Array.from({ length: 4 }, function () {
       return { name: 'photo.jpg', type: 'image/jpeg', size: 1 };
@@ -154,12 +228,19 @@ test('submission validation preserves form values and enforces existing rules', 
 test('ticket is returned only after every original image is stored and verified', async function () {
   const fake = makeFakeStorage();
   const service = registration.createRegistrationService(fake.sql, fake.blob);
-  const body = validBody([{ name: 'photo.jpg', type: 'image/jpeg', size: 1024 }]);
+  const bytes = await makeImage('png');
+  const body = validBody([{ name: 'photo.png', type: 'image/png', size: bytes.length }]);
 
   const prepared = await service.prepare(body);
   assert.equal(prepared.completed, false);
   assert.equal(prepared.uploads.length, 1);
   assert.equal(prepared.uploads[0].index, 0);
+  assert.deepEqual(fake.signedTokenOptions[0].operations, ['put']);
+  assert.deepEqual(fake.signedTokenOptions[0].allowedContentTypes, ['image/png']);
+  assert.equal(fake.signedTokenOptions[0].maximumSizeInBytes, registration.MAX_PHOTO_BYTES);
+  assert.deepEqual(fake.presignedUploadOptions[0].allowedContentTypes, ['image/png']);
+  assert.equal(fake.presignedUploadOptions[0].access, 'private');
+  assert.equal(fake.presignedUploadOptions[0].allowOverwrite, false);
   const draft = Array.from(fake.rows.values())[0];
   assert.equal(draft.ticket_number, null);
   const completeBody = {
@@ -171,9 +252,13 @@ test('ticket is returned only after every original image is stored and verified'
     return error instanceof registration.RegistrationError && error.statusCode === 409;
   });
   assert.equal(draft.ticket_number, null);
-
   const image = draft.attachments[0];
-  fake.files.set(image.pathname, { pathname: image.pathname, size: image.size, contentType: image.contentType });
+  fake.files.set(image.pathname, {
+    pathname: image.pathname,
+    size: image.size,
+    contentType: image.contentType,
+    bytes: bytes
+  });
   const completed = await service.complete(completeBody);
   assert.match(completed.ticketNumber, /^SKL-\d{4}-\d{8}$/);
   assert.ok(completed.registeredAt);
@@ -188,9 +273,85 @@ test('ticket is returned only after every original image is stored and verified'
   assert.equal(detail.ticketNumber, completed.ticketNumber);
   assert.equal(detail.registeredAt, completed.registeredAt);
   assert.ok(detail.termsAcceptedAt);
-  assert.equal(detail.attachments[0].filename, 'photo.jpg');
+  assert.equal(detail.attachments[0].filename, 'photo.png');
   assert.equal(detail.attachments[0].available, true);
   assert.equal((await service.attachment(draft.id, image.id)).pathname, image.pathname);
+});
+
+test('valid JPEG and PNG content completes successfully', async function () {
+  for (const format of ['jpeg', 'png']) {
+    const fake = makeFakeStorage();
+    const bytes = await makeImage(format);
+    const type = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+    const upload = await preparePhotoUpload(fake, {
+      name: format === 'jpeg' ? 'photo.jpeg' : 'photo.png',
+      type: type,
+      bytes: bytes
+    });
+
+    const completed = await upload.service.complete(upload.body);
+    assert.match(completed.ticketNumber, /^SKL-\d{4}-\d{8}$/);
+    assert.equal(upload.draft.submission_state, 'submitted');
+  }
+});
+
+test('submission rejects mismatched extensions and completion rejects mismatched MIME or non-image bytes', async function () {
+  const png = await makeImage('png');
+  const jpeg = await makeImage('jpeg');
+  const cases = [
+    { name: 'photo.jpg', type: 'image/jpeg', bytes: png },
+    { name: 'photo.jpg', type: 'image/jpeg', bytes: Buffer.from('not an image') }
+  ];
+
+  for (const options of cases) await assertPhotoCompletionRejected(options);
+});
+
+test('completion rejects corrupted and oversized stored images', async function () {
+  const jpeg = await makeImage('jpeg');
+  const png = await makeImage('png');
+  await assertPhotoCompletionRejected({
+    name: 'corrupted.jpg',
+    type: 'image/jpeg',
+    bytes: jpeg.subarray(0, jpeg.length - 8)
+  });
+  await assertPhotoCompletionRejected({
+    name: 'payload.png',
+    type: 'image/png',
+    bytes: Buffer.concat([png, Buffer.from('<script>not-image-content</script>')])
+  });
+  await assertPhotoCompletionRejected({
+    name: 'oversized.png',
+    type: 'image/png',
+    bytes: png,
+    blobBytes: Buffer.concat([png, Buffer.alloc(registration.MAX_PHOTO_BYTES + 1)])
+  });
+});
+
+test('completion rejects missing or unavailable Blob objects without submitting', async function () {
+  const fake = makeFakeStorage();
+  const bytes = await makeImage('png');
+  const upload = await preparePhotoUpload(fake, {
+    name: 'photo.png',
+    type: 'image/png',
+    bytes: bytes,
+    store: false
+  });
+  await assert.rejects(upload.service.complete(upload.body), function (error) {
+    return error instanceof registration.RegistrationError && error.statusCode === 409;
+  });
+  assert.equal(upload.draft.submission_state, 'pending_upload');
+  assert.equal(upload.draft.ticket_number, null);
+
+  const unavailable = makeFakeStorage();
+  const otherUpload = await preparePhotoUpload(unavailable, {
+    name: 'photo.png',
+    type: 'image/png',
+    bytes: bytes
+  });
+  unavailable.blob.get = async function () { throw new Error('test Blob service failure'); };
+  await assert.rejects(otherUpload.service.complete(otherUpload.body), /test Blob service failure/);
+  assert.equal(otherUpload.draft.submission_state, 'pending_upload');
+  assert.equal(otherUpload.draft.ticket_number, null);
 });
 
 test('a registration without photos completes and retains an empty attachment list', async function () {
@@ -208,6 +369,90 @@ test('a registration without photos completes and retains an empty attachment li
   });
   assert.ok(completed.ticketNumber);
   assert.deepEqual((await service.detail(draft.id)).attachments, []);
+});
+
+test('authorized attachment downloads use private Blob access', async function () {
+  const originals = {
+    getConfig: auth.getConfig,
+    getSession: auth.getSession,
+    hasPermission: auth.hasPermission,
+    getSql: storage.getSql,
+    getBlobSdk: storage.getBlobSdk
+  };
+  const registrationId = crypto.randomUUID();
+  const attachmentId = crypto.randomUUID();
+  const bytes = await makeImage('png');
+  const attachment = {
+    id: attachmentId,
+    pathname: 'registration-drafts/test/photo',
+    filename: 'photo.png',
+    size: bytes.length,
+    contentType: 'image/png'
+  };
+  let blobAccess;
+  auth.getConfig = function () { return {}; };
+  auth.getSession = async function () { return { role: 'OWNER' }; };
+  auth.hasPermission = function () { return true; };
+  storage.getSql = async function () {
+    return { query: async function () { return [{ attachments: [attachment] }]; } };
+  };
+  storage.getBlobSdk = async function () {
+    return {
+      get: async function (pathname, options) {
+        assert.equal(pathname, attachment.pathname);
+        blobAccess = options.access;
+        return {
+          statusCode: 200,
+          stream: new ReadableStream({
+            start: function (controller) {
+              controller.enqueue(new Uint8Array(bytes));
+              controller.close();
+            }
+          }),
+          blob: { size: bytes.length, contentType: 'image/png' }
+        };
+      }
+    };
+  };
+
+  try {
+    const responseChunks = [];
+    const response = new Writable({
+      write: function (chunk, encoding, callback) {
+        responseChunks.push(Buffer.from(chunk));
+        callback();
+      }
+    });
+    response.headers = {};
+    response.setHeader = function (name, value) { this.headers[name.toLowerCase()] = value; };
+    response.statusCode = 200;
+    const finished = new Promise(function (resolve, reject) {
+      response.once('finish', resolve);
+      response.once('error', reject);
+    });
+    await adminRegistrationFile({
+      method: 'GET',
+      url: '/api/admin/registration-file?registrationId=' + registrationId +
+        '&attachmentId=' + attachmentId + '&disposition=inline',
+      headers: {
+        host: 'owner.example.test',
+        'x-forwarded-host': 'owner.example.test',
+        'x-forwarded-proto': 'https'
+      }
+    }, response);
+    await finished;
+    assert.equal(response.statusCode, 200);
+    assert.equal(blobAccess, 'private');
+    assert.deepEqual(Buffer.concat(responseChunks), bytes);
+    assert.equal(response.headers['cache-control'], 'private, no-store, max-age=0');
+    assert.equal(response.headers['x-content-type-options'], 'nosniff');
+  } finally {
+    auth.getConfig = originals.getConfig;
+    auth.getSession = originals.getSession;
+    auth.hasPermission = originals.hasPermission;
+    storage.getSql = originals.getSql;
+    storage.getBlobSdk = originals.getBlobSdk;
+  }
 });
 
 test('owner registration endpoints reject unauthenticated access before reading records', async function () {

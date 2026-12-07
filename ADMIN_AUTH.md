@@ -17,6 +17,8 @@ The Owner Dashboard is served only after server-side Owner-role and permission c
 
 The Owner Registration page reads submitted records from Neon Postgres and delivers image files through authenticated server routes backed by a **private** Vercel Blob store. The existing Upstash REST credentials are used for registration request rate limiting; they do not store registration data or files.
 
+Registration accepts JPEG and PNG images only, with the existing three-file and 5 MB per-file limits. Before a registration is marked submitted, the server retrieves each private Blob and decodes its contents to verify the format, declared MIME type, and filename extension; malformed or oversized content is rejected.
+
 Before registration submissions can be stored:
 
 1. Provision a Neon Postgres database and configure its `DATABASE_URL` for the required environment.
