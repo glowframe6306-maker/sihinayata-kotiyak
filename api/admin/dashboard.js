@@ -625,6 +625,26 @@ const dashboardHtml = `<!doctype html>
       .registration-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .registration-field { border-color: #bbb; background: #fff; break-inside: avoid; }
     }
+    .committee-manager{display:grid;gap:16px}
+    .committee-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .committee-toolbar h2{margin:0;font-size:18px;color:var(--gold-soft)}
+    .committee-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+    .committee-card{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#101725}
+    .committee-card img{width:100%;height:180px;border-radius:9px;object-fit:cover;background:#090e18}
+    .committee-card h3{margin:0;font-size:15px}
+    .committee-card p{margin:2px 0;color:var(--muted);font-size:12px;line-height:1.5}
+    .committee-card-actions{display:flex;flex-wrap:wrap;gap:6px}
+    .committee-card-actions button,.committee-form button{min-height:38px;padding:7px 10px;border:1px solid #ffffff24;border-radius:8px;color:#eaf0ff;background:#182136;cursor:pointer}
+    .committee-card-actions .danger{border-color:#ff6b6b66;color:#ffb4b4}
+    .committee-form{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#101725}
+    .committee-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .committee-form label{display:grid;gap:6px;color:#cbd3e1;font-size:12px}
+    .committee-form input,.committee-form textarea,.committee-form select{width:100%;padding:10px;border:1px solid #ffffff24;border-radius:8px;background:#090e19;color:#eef1f7;font:inherit}
+    .committee-form textarea{min-height:76px;resize:vertical}
+    .committee-photo-preview{width:120px;height:120px;border-radius:10px;object-fit:cover;background:#090e18}
+    .committee-status{min-height:20px;margin:0;color:var(--gold-soft);font-size:12px}
+    .committee-status.error{color:#ffb4b4}
+    @media(max-width:620px){.committee-form-grid{grid-template-columns:1fr}.committee-toolbar{align-items:flex-start}}
   </style>
 </head>
 <body>
@@ -647,6 +667,7 @@ const dashboardHtml = `<!doctype html>
       <p class="nav-caption">Owner menu</p>
       <nav class="section-nav" id="section-nav" aria-label="Owner dashboard sections">
         <a class="nav-link" data-section-link href="#dashboard"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></span><span>DASHBOARD</span></a>
+        <a class="nav-link" data-section-link href="#executive-committee"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 20v-2a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v2M14 14h2a4 4 0 0 1 4 4v2"/></svg></span><span>EXECUTIVE COMMITTEE</span></a>
         <a class="nav-link" data-section-link href="#registration"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20z"/><path d="M14 3.5V8h4M12 11v7M8.5 14.5h7"/></svg></span><span>REGISTRATION</span></a>
         <a class="nav-link" data-section-link href="#approvals"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 9"/></svg></span><span>APPROVALS</span></a>
         <a class="nav-link" data-section-link href="#notifications"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span>NOTIFICATIONS</span></a>
@@ -776,6 +797,27 @@ const dashboardHtml = `<!doctype html>
             </div>
           </section>
         </section>
+        <section class="dashboard-page" data-dashboard-page id="executive-committee" aria-labelledby="page-executive-committee" hidden>
+          <h1 id="page-executive-committee" lang="si">සිහිනයට කෝටියක් විධායක මණ්ඩලය</h1>
+          <div class="committee-manager">
+            <div class="committee-toolbar"><h2>Member Management</h2><button class="committee-card-actions" id="committee-add" type="button">Add Member</button></div>
+            <p class="committee-status" id="committee-status" role="status" aria-live="polite">Loading members…</p>
+            <form class="committee-form" id="committee-form" hidden>
+              <input id="committee-id" type="hidden">
+              <div class="committee-form-grid">
+                <label>Full name<input id="committee-name" maxlength="200" required></label>
+                <label>Position / designation<input id="committee-position" maxlength="200" required></label>
+                <label>Display order<input id="committee-order" type="number" min="0" max="100000" value="0"></label>
+                <label>Status<select id="committee-active"><option value="true">Active</option><option value="false">Inactive</option></select></label>
+              </div>
+              <label>Short description<textarea id="committee-description" maxlength="1000"></textarea></label>
+              <label>Photograph<input id="committee-photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+              <img class="committee-photo-preview" id="committee-preview" alt="Selected member photograph preview" hidden>
+              <div class="committee-card-actions"><button type="button" id="committee-remove-photo">Remove photograph</button><button type="submit" id="committee-save">Save member</button><button type="button" id="committee-cancel">Cancel</button></div>
+            </form>
+            <div class="committee-grid" id="committee-grid"></div>
+          </div>
+        </section>
         <section class="dashboard-page" data-dashboard-page id="users-management" aria-labelledby="page-users-management" hidden>
           <h1 id="page-users-management">USERS MANAGEMENT</h1>
         </section>
@@ -899,7 +941,7 @@ module.exports = async function dashboard(req, res) {
     res.statusCode = 200;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Content-Security-Policy',
-      "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'nonce-" +
+      "default-src 'none'; img-src 'self' data: https:; style-src 'unsafe-inline'; script-src 'self' 'nonce-" +
       nonce + "'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     res.end(html);
   } catch (error) {

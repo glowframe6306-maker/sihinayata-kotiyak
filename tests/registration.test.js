@@ -581,3 +581,20 @@ test('Sihinayata Kotiyak service shows the welcome view instead of old questions
   assert.match(view, /<div id="formWrap" hidden>/);
   assert.doesNotMatch(view.slice(0, view.indexOf('<div id="formWrap" hidden>')), /<form[\s>]|<input[\s>]|<textarea[\s>]|<button[\s>]/);
 });
+
+test('executive committee admin UI and public integration are present', function () {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="adminTriggerModal"/);
+  assert.match(html, /logoClicks>=5/);
+  assert.match(html, /fetch\('\/api\/committee-members'/);
+  assert.match(html, /id="memberViewerModal"/);
+  assert.match(html, /memberZoomIn/);
+  assert.match(html, /memberDownload/);
+
+  const migration = fs.readFileSync(
+    path.join(__dirname, '..', 'db', 'migrations', '002_executive_committee_members.sql'),
+    'utf8'
+  );
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS executive_committee_members/);
+  assert.doesNotMatch(migration, /NOT NOT NULL/);
+});

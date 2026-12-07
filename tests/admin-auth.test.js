@@ -133,6 +133,7 @@ test('Owner login creates a protected, revocable session', async function () {
   assert.equal(dashboardResponse.statusCode, 200);
   const expectedPages = [
     ['dashboard', 'DASHBOARD'],
+    ['executive-committee', 'EXECUTIVE COMMITTEE'],
     ['registration', 'REGISTRATION'],
     ['approvals', 'APPROVALS'],
     ['notifications', 'NOTIFICATIONS'],
@@ -160,16 +161,22 @@ test('Owner login creates a protected, revocable session', async function () {
 
   const mainMatch = dashboardResponse.body.match(/<main class="main" id="main">([\s\S]*?)<\/main>/);
   assert.ok(mainMatch);
-  assert.equal((mainMatch[1].match(/<h1\b/g) || []).length, 16);
+  assert.equal((mainMatch[1].match(/<h1\b/g) || []).length, 17);
   expectedPages.forEach(function (page, index) {
     const openingTag = index === 0
       ? '<section class="dashboard-page dashboard-overview" data-dashboard-page id="dashboard"'
       : '<section class="dashboard-page" data-dashboard-page id="' + page[0] + '"';
     assert.ok(mainMatch[1].includes(openingTag), 'Page should exist: ' + page[1]);
-    assert.ok(mainMatch[1].includes('<h1 id="page-' + page[0] + '">' + page[1] + '</h1>'));
+    if (page[0] === 'executive-committee') {
+      assert.ok(mainMatch[1].includes('<h1 id="page-executive-committee" lang="si">සිහිනයට කෝටියක් විධායක මණ්ඩලය</h1>'));
+    } else {
+      assert.ok(mainMatch[1].includes('<h1 id="page-' + page[0] + '">' + page[1] + '</h1>'));
+    }
     if (index > 0) {
       if (page[0] === 'registration') {
         assert.match(mainMatch[1], /<section class="dashboard-page" data-dashboard-page id="registration" aria-labelledby="page-registration" hidden>\s*<h1 id="page-registration">REGISTRATION<\/h1>\s*<div class="registration-manager" id="registration-manager">/);
+      } else if (page[0] === 'executive-committee') {
+        assert.match(mainMatch[1], /<section class="dashboard-page" data-dashboard-page id="executive-committee" aria-labelledby="page-executive-committee" hidden>\s*<h1 id="page-executive-committee" lang="si">සිහිනයට කෝටියක් විධායක මණ්ඩලය<\/h1>/);
       } else {
         assert.match(mainMatch[1], new RegExp(
           '<section class="dashboard-page" data-dashboard-page id="' + page[0] +

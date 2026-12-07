@@ -20,6 +20,140 @@
   const registrationDetailContent = document.getElementById('registration-detail-content');
   const registrationDetailStatus = document.getElementById('registration-detail-status');
   let registrationTotal = 0;
+  const committeePage = document.getElementById('executive-committee');
+  const committeeGrid = document.getElementById('committee-grid');
+  const committeeStatus = document.getElementById('committee-status');
+  const committeeForm = document.getElementById('committee-form');
+  const committeePreview = document.getElementById('committee-preview');
+  let committeeMembers = [];
+  let committeePhotoRemove = false;
+
+  function committeeMessage(message, isError) {
+    committeeStatus.textContent = message;
+    committeeStatus.classList.toggle('error', Boolean(isError));
+  }
+
+  async function committeeRequest(url, options) {
+    const response = await fetch(url, Object.assign({
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' }
+    }, options || {}));
+    let result;
+    try { result = await response.json(); } catch (error) { throw new Error('Committee data is temporarily unavailable.'); }
+    if (!response.ok) throw new Error(result && result.error ? result.error : 'Committee change could not be completed.');
+    return result;
+  }
+
+  function resetCommitteeForm() {
+    committeeForm.hidden = true;
+    committeeForm.reset();
+    document.getElementById('committee-id').value = '';
+    committeePreview.hidden = true;
+    committeePreview.removeAttribute('src');
+    committeePhotoRemove = false;
+  }
+
+  function openCommitteeForm(member) {
+    committeeForm.hidden = false;
+    document.getElementById('committee-id').value = member ? member.id : '';
+    document.getElementById('committee-name').value = member ? member.full_name : '';
+    document.getElementById('committee-position').value = member ? member.position : '';
+    document.getElementById('committee-description').value = member ? member.description || '' : '';
+    document.getElementById('committee-order').value = member ? member.display_order : committeeMembers.length;
+    document.getElementById('committee-active').value = member ? String(member.is_active) : 'true';
+    committeePhotoRemove = false;
+    if (member && member.photo_url) {
+      committeePreview.src = member.photo_url;
+      committeePreview.hidden = false;
+    } else {
+      committeePreview.hidden = true;
+      committeePreview.removeAttribute('src');
+    }
+  }
+
+  function renderCommitteeMembers() {
+    committeeGrid.replaceChildren();
+    committeeMembers.forEach(function (member, index) {
+      const card = document.createElement('article');
+      card.className = 'committee-card';
+      if (member.photo_url) {
+        const image = document.createElement('img');
+        image.src = member.photo_url;
+        image.alt = member.full_name;
+        card.appendChild(image);
+      }
+      const title = document.createElement('h3');
+      title.textContent = member.full_name;
+      const role = document.createElement('p');
+      role.textContent = member.position;
+      const description = document.createElement('p');
+      description.textContent = member.description || 'No description';
+      const status = document.createElement('p');
+      status.textContent = (member.is_active ? 'Active' : 'Inactive') + ' · Order ' + member.display_order;
+      const actions = document.createElement('div');
+      actions.className = 'committee-card-actions';
+      const edit = document.createElement('button');
+      edit.type = 'button'; edit.textContent = 'Edit';
+      edit.addEventListener('click', function () { openCommitteeForm(member); });
+      const up = document.createElement('button');
+      up.type = 'button'; up.textContent = 'Move up'; up.disabled = index === 0;
+      up.addEventListener('click', function () { reorderCommittee(index, -1); });
+      const down = document.createElement('button');
+      down.type = 'button'; down.textContent = 'Move down'; down.disabled = index === committeeMembers.length - 1;
+      down.addEventListener('click', function () { reorderCommittee(index, 1); });
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.textContent = 'Delete'; remove.className = 'danger';
+      remove.addEventListener('click', function () {
+        if (window.confirm('Delete ' + member.full_name + '?')) deleteCommitteeMember(member.id);
+      });
+      actions.append(edit, up, down, remove);
+      card.append(title, role, description, status, actions);
+      committeeGrid.appendChild(card);
+    });
+  }
+
+  async function loadCommitteeMembers() {
+    if (!committeePage) return;
+    committeeMessage('Loading members…', false);
+    try {
+      const result = await committeeRequest('/api/admin/committee-members', { method: 'GET' });
+      committeeMembers = result.members || [];
+      renderCommitteeMembers();
+      committeeMessage(committeeMembers.length + ' executive committee member' + (committeeMembers.length === 1 ? '' : 's') + '.', false);
+    } catch (error) {
+      committeeMessage(error.message, true);
+    }
+  }
+
+  async function reorderCommittee(index, direction) {
+    const target = index + direction;
+    if (target < 0 || target >= committeeMembers.length) return;
+    const moved = committeeMembers.slice();
+    const item = moved.splice(index, 1)[0];
+    moved.splice(target, 0, item);
+    committeeMembers = moved;
+    renderCommitteeMembers();
+    try {
+      await committeeRequest('/api/admin/committee-members', {
+        method: 'PATCH',
+        body: JSON.stringify({ action: 'reorder', ids: moved.map(function (member) { return member.id; }) })
+      });
+      await loadCommitteeMembers();
+      committeeMessage('Member order saved.', false);
+    } catch (error) {
+      committeeMessage(error.message, true);
+      await loadCommitteeMembers();
+    }
+  }
+
+  async function deleteCommitteeMember(id) {
+    committeeMessage('Deleting member…', false);
+    try {
+      await committeeRequest('/api/admin/committee-members', { method: 'DELETE', body: JSON.stringify({ id: id }) });
+      await loadCommitteeMembers();
+      committeeMessage('Member deleted.', false);
+    } catch (error) { committeeMessage(error.message, true); }
+  }
 
   function registrationDate(value) {
     const date = new Date(value);
@@ -294,6 +428,7 @@
 
     if (mobileViewport.matches) setMobileMenuExpanded(false);
     if (pageId === 'registration') loadRegistrations();
+    if (pageId === 'executive-committee') loadCommitteeMembers();
   }
 
   if (menuToggle) {
@@ -345,6 +480,57 @@
   });
   document.getElementById('registration-copy').addEventListener('click', copyTicketNumber);
   document.getElementById('registration-print').addEventListener('click', function () { window.print(); });
+  document.getElementById('committee-add').addEventListener('click', function () { openCommitteeForm(null); });
+  document.getElementById('committee-cancel').addEventListener('click', resetCommitteeForm);
+  document.getElementById('committee-remove-photo').addEventListener('click', function () {
+    committeePhotoRemove = true;
+    committeePreview.hidden = true;
+    committeePreview.removeAttribute('src');
+  });
+  document.getElementById('committee-photo').addEventListener('change', function () {
+    const file = this.files && this.files[0];
+    if (!file) return;
+    committeePhotoRemove = false;
+    const reader = new FileReader();
+    reader.onload = function () {
+      committeePreview.src = String(reader.result);
+      committeePreview.hidden = false;
+    };
+    reader.readAsDataURL(file);
+  });
+  committeeForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    const id = document.getElementById('committee-id').value;
+    const save = document.getElementById('committee-save');
+    save.disabled = true;
+    committeeMessage(id ? 'Saving changes…' : 'Adding member…', false);
+    const body = {
+      fullName: document.getElementById('committee-name').value,
+      position: document.getElementById('committee-position').value,
+      description: document.getElementById('committee-description').value,
+      displayOrder: Number(document.getElementById('committee-order').value),
+      active: document.getElementById('committee-active').value === 'true'
+    };
+    if (committeePhotoRemove) body.removePhoto = true;
+    if (committeePreview.hidden === false && committeePreview.src &&
+        committeePreview.src.indexOf('data:image/') === 0) {
+      body.photo = { dataUrl: committeePreview.src };
+    }
+    if (id) body.id = id;
+    try {
+      await committeeRequest('/api/admin/committee-members', {
+        method: id ? 'PATCH' : 'POST',
+        body: JSON.stringify(body)
+      });
+      resetCommitteeForm();
+      await loadCommitteeMembers();
+      committeeMessage(id ? 'Member updated.' : 'Member added.', false);
+    } catch (error) {
+      committeeMessage(error.message, true);
+    } finally {
+      save.disabled = false;
+    }
+  });
   syncMobileNavigation();
   updateCurrentSection();
 

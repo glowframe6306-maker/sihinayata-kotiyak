@@ -232,6 +232,31 @@ html[data-theme=light] .back-link{color:var(--text)}
 @keyframes inLeft{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.swipe-hint,.view.from-left{animation:none!important}}
 
+.admin-trigger-modal,.member-viewer-modal{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:18px;background:#030717cc;backdrop-filter:blur(10px)}
+.admin-trigger-modal[hidden],.member-viewer-modal[hidden]{display:none}
+.admin-popup{width:min(100%,420px);padding:24px;border:1px solid #e7bb4c66;border-radius:18px;background:linear-gradient(155deg,#111d3c,#080d20);box-shadow:0 24px 70px #000b;color:var(--text);text-align:left}
+.admin-popup h2{margin:0 0 8px;color:var(--gold-300);font-size:21px}
+.admin-popup p{margin:0 0 16px;color:var(--text-dim);font-size:13px;line-height:1.6}
+.admin-popup .password-row{display:flex;gap:8px}
+.admin-popup input{min-width:0;flex:1;padding:12px 13px;border:1px solid #5b8dff66;border-radius:10px;background:#050a1f;color:var(--text);font:inherit}
+.admin-popup input:focus-visible{outline:3px solid #5b8dff66;border-color:var(--blue-400)}
+.admin-popup button,.member-viewer-actions button,.member-viewer-actions a{min-height:42px;border:1px solid #e7bb4c66;border-radius:9px;color:var(--text);background:#101a44;cursor:pointer;text-decoration:none}
+.admin-popup .popup-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.admin-popup .popup-actions button{padding:0 14px}
+.admin-popup .popup-primary{color:#241a00!important;background:linear-gradient(135deg,var(--gold-300),var(--gold-500))!important}
+.admin-popup-status{min-height:20px;margin:10px 0 0!important;color:var(--danger)!important}
+.member-viewer-shell{width:min(94vw,880px);height:min(86vh,720px);display:grid;grid-template-rows:minmax(0,1fr) auto;padding:12px;border:1px solid #e7bb4c66;border-radius:18px;background:#060a18;box-shadow:0 24px 70px #000b}
+.member-viewer-stage{position:relative;overflow:hidden;display:grid;place-items:center;background:#030617;border-radius:12px;touch-action:none}
+.member-viewer-stage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;user-select:none;cursor:grab}
+.member-viewer-caption{text-align:center;margin:8px 0 4px;color:var(--gold-300)}
+.member-viewer-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding-top:6px}
+.member-viewer-actions button,.member-viewer-actions a{display:inline-grid;place-items:center;padding:8px 10px;font-size:12px;font-weight:700}
+.member-photo{border:0;background:transparent;padding:0;cursor:pointer}
+.member-photo img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:1px solid #e7bb4c66}
+html[data-theme=light] .admin-popup{background:#fffffff2;color:#101a44}
+html[data-theme=light] .admin-popup input{background:#fff;color:#101a44}
+html[data-theme=light] .admin-popup-status{color:#b42318!important}
+
 .sup{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid #e7bb4c59;border-radius:12px;background:linear-gradient(135deg,#1d3fae40,#101a4480);color:var(--text);text-decoration:none;animation:menuIn .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*.1s + .1s);transition:transform .2s,border-color .2s}
 a.sup:hover{transform:translateY(-2px);border-color:var(--gold-400)}
 .sup .menu-ico{width:38px;height:38px}
@@ -624,6 +649,27 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
     <footer class="site-foot">
       <p>All Rights Reserved by <b>Sihinayata Kotiyak</b><i aria-hidden="true">|</i>Created and Developed by <a href="https://mi-cortex-x-inc.vercel.app" target="_blank" rel="noopener">MI CORTEX X INC..</a></p>
     </footer>
+    <div class="admin-trigger-modal" id="adminTriggerModal" role="dialog" aria-modal="true" aria-labelledby="adminPopupTitle" hidden>
+      <form class="admin-popup" id="adminLoginPopup">
+        <h2 class="sin" id="adminPopupTitle">Admin Sign-in</h2>
+        <p class="sin">සිහිනයට කෝටියක් විධායක මණ්ඩල කළමනාකරණය</p>
+        <label class="field"><span class="field-label">Username</span><input id="adminPopupIdentity" type="text" autocomplete="username" maxlength="128" required></label>
+        <label class="field"><span class="field-label">Password</span>
+          <div class="password-row"><input id="adminPopupPassword" type="password" autocomplete="current-password" maxlength="1024" required><button id="adminPopupShow" type="button" aria-label="Show password">Show</button></div>
+        </label>
+        <p class="admin-popup-status sin" id="adminPopupStatus" role="alert" aria-live="polite"></p>
+        <div class="popup-actions"><button type="button" id="adminPopupClose">Close</button><button class="popup-primary" id="adminPopupSubmit" type="submit">Sign in</button></div>
+      </form>
+    </div>
+    <div class="member-viewer-modal" id="memberViewerModal" role="dialog" aria-modal="true" aria-labelledby="memberViewerName" hidden>
+      <div class="member-viewer-shell">
+        <div class="member-viewer-stage" id="memberViewerStage"><img id="memberViewerImage" alt=""></div>
+        <p class="member-viewer-caption sin" id="memberViewerName"></p>
+        <div class="member-viewer-actions">
+          <button type="button" id="memberPrev">Previous</button><button type="button" id="memberZoomOut">Zoom Out</button><button type="button" id="memberZoomReset">Reset</button><button type="button" id="memberZoomIn">Zoom In</button><button type="button" id="memberNext">Next</button><button type="button" id="memberFull">Full Screen</button><a id="memberDownload" target="_blank" rel="noopener noreferrer">Download</a><button type="button" id="memberClose">Close</button>
+        </div>
+      </div>
+    </div>
   </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -971,22 +1017,72 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') goHome(); });
   // browser/phone back button also returns to the menu
   window.addEventListener('popstate',function(){ goHome(); });
-  var list=$('boardList');
-  BOARD.forEach(function(m,i){
-    var d=document.createElement('div'); d.className='member'; d.style.setProperty('--i',i);
-    var a=document.createElement('div'); a.className='av'; a.textContent=String(i+1);
-    var t=document.createElement('div'); var n=document.createElement('b'); n.textContent=m.name; var r=document.createElement('span'); r.textContent=m.role;
-    t.appendChild(n); t.appendChild(r); d.appendChild(a); d.appendChild(t);
-    if(m.crown){
-      t.className='mtxt';
-      var tag=document.createElement('i'); tag.className='tag'; tag.hidden=true; tag.textContent=m.crown; t.appendChild(tag);
-      var cb=document.createElement('button'); cb.type='button'; cb.className='crown'; cb.setAttribute('aria-label','Show title: '+m.crown); cb.setAttribute('aria-expanded','false');
-      cb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
-      cb.addEventListener('click',function(){ tag.hidden=!tag.hidden; cb.setAttribute('aria-expanded',tag.hidden?'false':'true'); cb.classList.toggle('on',!tag.hidden); });
-      d.appendChild(cb); d.classList.add('royal');
-    }
-    list.appendChild(d);
+  var list=$('boardList'), boardMembers=BOARD.map(function(m){ return {name:m.name,role:m.role,description:'',photoUrl:'',crown:m.crown||''}; }), viewerIndex=0, viewerScale=1, viewerX=0, viewerY=0;
+  function resetViewerTransform(){ viewerScale=1; viewerX=0; viewerY=0; $('memberViewerImage').style.transform='translate(0px,0px) scale(1)'; }
+  function applyViewerTransform(){ $('memberViewerImage').style.transform='translate('+viewerX+'px,'+viewerY+'px) scale('+viewerScale+')'; }
+  function openMemberViewer(index){
+    viewerIndex=(index+boardMembers.length)%boardMembers.length; var m=boardMembers[viewerIndex];
+    if(!m.photoUrl){ return; }
+    var image=$('memberViewerImage'); image.src=m.photoUrl; image.alt=m.name+' — '+m.role; $('memberViewerName').textContent=m.name+' · '+m.role;
+    $('memberDownload').href=m.photoUrl; $('memberViewerModal').hidden=false; resetViewerTransform();
+  }
+  function closeMemberViewer(){ $('memberViewerModal').hidden=true; }
+  function renderBoard(members){
+    boardMembers=members.map(function(m,i){ return {name:m.name||m.full_name||m.fullName||'',role:m.role||m.position||'',description:m.description||'',photoUrl:m.photoUrl||m.photo_url||'',crown:m.crown||''}; });
+    list.replaceChildren();
+    boardMembers.forEach(function(m,i){
+      var d=document.createElement('div'); d.className='member'; d.style.setProperty('--i',i);
+      var a=document.createElement(m.photoUrl?'button':'div'); if(m.photoUrl){a.type='button';a.className='member-photo';a.setAttribute('aria-label','View photograph of '+m.name);var pi=document.createElement('img');pi.src=m.photoUrl;pi.alt=m.name;a.appendChild(pi);a.addEventListener('click',function(){openMemberViewer(i);});}else{a.className='av';a.textContent=String(i+1);}
+      var t=document.createElement('div'); var n=document.createElement('b'); n.textContent=m.name; var r=document.createElement('span'); r.textContent=m.role;
+      t.appendChild(n); t.appendChild(r); d.appendChild(a); d.appendChild(t);
+      if(m.description){var de=document.createElement('span');de.textContent=m.description;t.appendChild(de);}
+      if(m.crown){
+        t.className='mtxt';
+        var tag=document.createElement('i'); tag.className='tag'; tag.hidden=true; tag.textContent=m.crown; t.appendChild(tag);
+        var cb=document.createElement('button'); cb.type='button'; cb.className='crown'; cb.setAttribute('aria-label','Show title: '+m.crown); cb.setAttribute('aria-expanded','false');
+        cb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+        cb.addEventListener('click',function(){ tag.hidden=!tag.hidden; cb.setAttribute('aria-expanded',tag.hidden?'false':'true'); cb.classList.toggle('on',!tag.hidden); });
+        d.appendChild(cb); d.classList.add('royal');
+      }
+      list.appendChild(d);
+    });
+  }
+  renderBoard(boardMembers);
+  fetch('/api/committee-members',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():null;}).then(function(data){if(data&&Array.isArray(data.members)&&data.members.length){renderBoard(data.members);}}).catch(function(){});
+  $('memberZoomIn').addEventListener('click',function(){viewerScale=Math.min(5,viewerScale+0.25);applyViewerTransform();});
+  $('memberZoomOut').addEventListener('click',function(){viewerScale=Math.max(1,viewerScale-0.25);if(viewerScale===1){viewerX=0;viewerY=0;}applyViewerTransform();});
+  $('memberZoomReset').addEventListener('click',resetViewerTransform);
+  $('memberPrev').addEventListener('click',function(){openMemberViewer(viewerIndex-1);});
+  $('memberNext').addEventListener('click',function(){openMemberViewer(viewerIndex+1);});
+  $('memberClose').addEventListener('click',closeMemberViewer);
+  $('memberFull').addEventListener('click',function(){var shell=document.querySelector('.member-viewer-shell');if(shell.requestFullscreen) shell.requestFullscreen().catch(function(){});});
+  $('memberViewerModal').addEventListener('click',function(e){if(e.target===this)closeMemberViewer();});
+  $('memberViewerStage').addEventListener('wheel',function(e){e.preventDefault();viewerScale=Math.max(1,Math.min(5,viewerScale+(e.deltaY<0?.25:-.25)));if(viewerScale===1){viewerX=0;viewerY=0;}applyViewerTransform();},{passive:false});
+  var logoClicks=0, logoTimer=null;
+  var logo=document.querySelector('.emblem-logo');
+  function closeAdminPopup(){ $('adminTriggerModal').hidden=true; $('adminPopupStatus').textContent=''; $('adminPopupPassword').value=''; }
+  if(logo){
+    logo.style.cursor='pointer';
+    logo.addEventListener('click',function(){
+      var now=Date.now(); if(logoTimer){clearTimeout(logoTimer);} logoTimer=setTimeout(function(){logoClicks=0;},900);
+      logoClicks+=1;
+      if(logoClicks>=5){logoClicks=0;if(logoTimer){clearTimeout(logoTimer);}logoTimer=null;$('adminTriggerModal').hidden=false;$('adminPopupIdentity').focus();}
+    });
+  }
+  $('adminPopupClose').addEventListener('click',closeAdminPopup);
+  $('adminTriggerModal').addEventListener('click',function(e){if(e.target===this)closeAdminPopup();});
+  $('adminPopupShow').addEventListener('click',function(){var p=$('adminPopupPassword'),show=p.type==='password';p.type=show?'text':'password';this.textContent=show?'Hide':'Show';this.setAttribute('aria-label',show?'Hide password':'Show password');});
+  $('adminLoginPopup').addEventListener('submit',async function(e){
+    e.preventDefault(); var submit=$('adminPopupSubmit'),status=$('adminPopupStatus');
+    submit.disabled=true;submit.textContent='Signing in…';status.textContent='';
+    try{
+      var response=await fetch('/api/admin/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('adminPopupIdentity').value,password:$('adminPopupPassword').value})});
+      var result=await response.json();
+      if(!response.ok||result.authenticated!==true){throw new Error(result&&result.error?result.error:'The username or password is incorrect.');}
+      window.location.assign('/adminportal/dashboard');
+    }catch(error){status.textContent=error&&error.message?error.message:'Sign-in is temporarily unavailable.';$('adminPopupPassword').value='';submit.disabled=false;submit.textContent='Sign in';}
   });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('adminTriggerModal').hidden)closeAdminPopup();if(!$('memberViewerModal').hidden)closeMemberViewer();}});
   // support list (WhatsApp contacts)
   (function(){
     var WA='<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.2-1.8-1-.8.7a3 3 0 0 1-1.7-1.7l.7-.8-1-1.8z"/>';
