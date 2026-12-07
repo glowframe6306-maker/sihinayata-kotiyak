@@ -179,6 +179,26 @@ html[data-theme=light] .nav .btn.ghost,html[data-theme=light] .btn.alt{color:var
 @keyframes menuIn{from{opacity:0;transform:translateY(26px) scale(.95)}}
 @keyframes sweep{0%,55%{left:-70%}100%{left:140%}}
 @keyframes pulse{0%,100%{box-shadow:0 10px 24px #e7bb4c40}50%{box-shadow:0 10px 38px #e7bb4c99,0 0 0 4px #e7bb4c22}}
+.welcome-reg{text-align:left;max-width:680px;margin:0 auto}
+.welcome-reg-head{text-align:center;margin-bottom:18px}
+.welcome-reg-head .title{margin-bottom:6px}
+.welcome-reg-subtitle{margin:0;color:var(--gold-300);font-size:clamp(16px,4.2vw,18px);font-weight:700;line-height:1.45}
+.welcome-reg-intro{margin:14px 0 18px;text-align:center;color:var(--text);font-size:15.5px;line-height:1.75}
+.welcome-benefits{margin:0;padding:16px;border:1px solid #e7bb4c59;border-radius:16px;background:linear-gradient(160deg,#1d3fae40,#101a44cc);box-shadow:0 10px 28px #0000004d}
+.welcome-benefits h2{margin:0 0 12px;text-align:center;color:var(--gold-300);font-size:clamp(17px,4.5vw,20px);line-height:1.45}
+.welcome-benefit-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.welcome-benefit-list li{position:relative;padding:11px 12px 11px 42px;border:1px solid #5b8dff33;border-radius:11px;background:#050a1f66;color:var(--text);font-size:14.5px;line-height:1.65}
+.welcome-benefit-list li::before{content:"";position:absolute;left:13px;top:14px;width:17px;height:17px;border-radius:50%;background:linear-gradient(135deg,var(--gold-300),var(--gold-500))}
+.welcome-benefit-list li::after{content:"";position:absolute;left:18.5px;top:17.5px;width:4px;height:8px;border:solid #241a00;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.welcome-reg-close{margin:18px 0 14px;text-align:center;color:var(--gold-300);font-size:clamp(16px,4.3vw,18px);font-weight:800;line-height:1.55}
+.welcome-reg-button{display:flex;align-items:center;justify-content:center;width:min(100%,360px);min-height:52px;margin:0 auto;padding:13px 18px;border:1px solid transparent;border-radius:999px;color:#241a00;background:linear-gradient(135deg,var(--gold-300),var(--gold-500) 55%,var(--gold-700));box-shadow:0 12px 30px #e7bb4c55;font-size:16px;font-weight:800;text-decoration:none;transition:transform .2s,box-shadow .2s,filter .2s}
+.welcome-reg-button:hover{transform:translateY(-3px);filter:brightness(1.04);box-shadow:0 16px 36px #e7bb4c70}
+.welcome-reg-button:active{transform:translateY(0) scale(.98)}
+.welcome-reg-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+html[data-theme=light] .welcome-benefits{background:#fffffff2;border-color:#c9a24a88}
+html[data-theme=light] .welcome-benefit-list li{background:#f5f7ff;color:#101a44;border-color:#c9a24a55}
+html[data-theme=light] .welcome-reg-subtitle,html[data-theme=light] .welcome-benefits h2,html[data-theme=light] .welcome-reg-close{color:#7a5400}
+@media (max-width:420px){.welcome-benefits{padding:12px}.welcome-benefit-list li{padding:10px 10px 10px 38px;font-size:14px}.welcome-benefit-list li::before{left:11px}.welcome-benefit-list li::after{left:16.5px}}
 .back-link{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:6px 12px;border-radius:99px;border:1px solid #5b8dff66;background:transparent;color:var(--text-dim);font:600 13px "Iskoola Pota","Noto Sans Sinhala","Segoe UI",sans-serif;cursor:pointer;transition:background .2s,color .2s}
 .back-link:hover{background:#5b8dff1f;color:var(--text)}
 .back-link:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -360,9 +380,27 @@ html[data-theme=light] .site-foot b,html[data-theme=light] .site-foot a{color:#8
       </div>
     </div>
     <div class="view" id="viewReg" hidden>
-    <h1 class="title sin">සිහිනයට කෝටියක් සඳහා ලියාපදිංචි වන්න</h1>
-    <p class="subtitle">සිහිනයට කෝටියක් · Sihinayata Kotiyak</p>
-    <div id="formWrap">
+    <div class="welcome-reg" aria-labelledby="welcomeRegHeading">
+      <header class="welcome-reg-head">
+        <h1 class="title sin" id="welcomeRegHeading">ඔබේ සිහිනයට පියාපත් දෙන්න! ✨</h1>
+        <p class="welcome-reg-subtitle sin">සිහිනයට කෝටියක් සංවිධානය සමඟ අදම එක්වන්න.</p>
+      </header>
+      <p class="welcome-reg-intro sin">ඔබේ දැනුම, දක්ෂතා සහ හැකියාවන් වර්ධනය කරගනිමින් අලුත් අත්දැකීම් රැසකට දොරටු විවෘත කරගන්න.</p>
+      <section class="welcome-benefits" aria-labelledby="welcomeBenefitsHeading">
+        <h2 class="sin" id="welcomeBenefitsHeading">ලියාපදිංචි වීමෙන් ඔබට ලැබෙන අවස්ථා:</h2>
+        <ol class="welcome-benefit-list sin">
+          <li>අධ්‍යාපනික හා දැනුම වර්ධනය කරන වැඩසටහන් සඳහා සහභාගී වීම.</li>
+          <li>නව දැනුම, කුසලතා සහ අත්දැකීම් ලබාගැනීම.</li>
+          <li>තරග, අභියෝග සහ නිර්මාණාත්මක ක්‍රියාකාරකම්වලට එක්වීම.</li>
+          <li>ඔබේ දක්ෂතා හඳුනාගෙන ඒවා තවදුරටත් වර්ධනය කරගැනීම.</li>
+          <li>නව මිතුරන් හා සමාන අරමුණු ඇති පිරිසක් සමඟ සම්බන්ධ වීම.</li>
+          <li>ඉදිරි වැඩසටහන් සහ විශේෂ අවස්ථා පිළිබඳ තොරතුරු ලබාගැනීම.</li>
+        </ol>
+      </section>
+      <p class="welcome-reg-close sin">ඔබේ අනාගතයට වටිනාකමක් එක්කරන ගමනක් අදින් අරඹන්න.</p>
+      <a class="welcome-reg-button sin" href="https://forms.gle/GPL9s7v4TMWu6nja6" target="_blank" rel="noopener noreferrer">මෙතැනින් ලියාපදිංචි වන්න</a>
+    </div>
+    <div id="formWrap" hidden>
       <div class="progress" aria-hidden="true"><span id="bar"></span></div>
       <p class="step-label" id="stepLabel" aria-live="polite"></p>
       <form id="f" novalidate>

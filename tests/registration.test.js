@@ -2,6 +2,8 @@
 
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
 const { Writable } = require('node:stream');
 const test = require('node:test');
 const sharp = require('sharp');
@@ -561,4 +563,21 @@ test('public registration completion requests are rate limited', async function 
 
   assert.equal(response.statusCode, 429);
   assert.equal(response.headers['retry-after'], '3600');
+});
+
+test('Sihinayata Kotiyak service shows the welcome view instead of old questions', function () {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const viewStart = html.indexOf('<div class="view" id="viewReg" hidden>');
+  const viewEnd = html.indexOf('<div class="view" id="viewBoard" hidden>', viewStart);
+  assert.ok(viewStart >= 0 && viewEnd >= 0);
+  const view = html.slice(viewStart, viewEnd);
+
+  assert.match(view, /ඔබේ සිහිනයට පියාපත් දෙන්න! ✨/);
+  assert.match(view, /සිහිනයට කෝටියක් සංවිධානය සමඟ අදම එක්වන්න\./);
+  assert.match(view, /ලියාපදිංචි වීමෙන් ඔබට ලැබෙන අවස්ථා:/);
+  assert.equal((view.match(/<li>/g) || []).length, 6);
+  assert.match(view, /ඔබේ අනාගතයට වටිනාකමක් එක්කරන ගමනක් අදින් අරඹන්න\./);
+  assert.match(view, /href="https:\/\/forms\.gle\/GPL9s7v4TMWu6nja6" target="_blank" rel="noopener noreferrer">මෙතැනින් ලියාපදිංචි වන්න<\/a>/);
+  assert.match(view, /<div id="formWrap" hidden>/);
+  assert.doesNotMatch(view.slice(0, view.indexOf('<div id="formWrap" hidden>')), /<form[\s>]|<input[\s>]|<textarea[\s>]|<button[\s>]/);
 });
